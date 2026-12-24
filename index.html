@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Griyo Eyang Uti - Sistem Manajemen Kos Modern</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Berkshire+Swash&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --geu-navy: #0f2d5e;
+      --geu-navy-dark: #091b3a;
+      --geu-gold: #d97706;
+      --geu-gold-bright: #f59e0b;
+      --geu-cream: #fbf7ee;
+      --geu-leaf: #15803d;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--geu-cream);
+    }
+    .font-javanese {
+      font-family: 'Berkshire Swash', 'Plus Jakarta Sans', cursive;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+    }
+    .glass-card {
+      background: rgba(255, 253, 247, 0.96);
+      backdrop-filter: blur(10px);
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      @page { margin: 12mm; }
+      body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
+      body > *:not(#invoice-print-wrapper) { display: none !important; }
+      #invoice-print-wrapper {
+        display: block !important;
+        width: 100% !important;
+        max-width: 720px !important;
+        margin: 0 auto !important;
+        padding: 16px !important;
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loading-overlay" class="fixed inset-0 bg-[#091b3a]/60 backdrop-blur-sm z-50 hidden items-center justify-center">
+    <div class="bg-[#fffdf7] p-6 rounded-2xl shadow-xl flex flex-col items-center gap-3 border border-amber-300/60">
+      <div class="w-10 h-10 border-4 border-[#0f2d5e] border-t-amber-500 rounded-full animate-spin"></div>
+      <p class="text-sm font-medium text-[#0f2d5e]">Memproses data...</p>
+    </div>
+  </div>
+
+  <!-- HALAMAN LOGIN -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#091b3a] via-[#0f2d5e] to-[#3b230c]">
+    <div class="w-full max-w-md glass-card rounded-3xl shadow-2xl p-8 fade-in border border-amber-400/40">
+      <div class="text-center mb-8">
+        <div class="w-24 h-24 rounded-2xl overflow-hidden mx-auto mb-4 shadow-lg shadow-amber-900/25 border-2 border-amber-500 bg-[#fbf7ee]">
+          <img src="https://drive.google.com/thumbnail?id=1sdv3ziWc1gbx93971jdxIxScv5-ndfkf&sz=w500"
+               onerror="this.onerror=null; this.src='https://placehold.co/160x160/0f2d5e/f59e0b?text=Griyo+Eyang+Uti';"
+               alt="Logo Griyo Eyang Uti"
+               class="w-full h-full object-cover">
+        </div>
+        <h1 class="text-2xl font-bold text-[#0f2d5e] font-javanese">Griyo Eyang <span class="text-amber-600">Uti</span></h1>
+        <p class="text-sm text-slate-600 mt-1">Tempat Pulang Paling Nyaman</p>
+      </div>
+
+      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+        <div id="login-error-alert" class="hidden bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl text-xs font-medium flex items-center gap-2.5 fade-in">
+          <i class="fa-solid fa-circle-exclamation text-rose-500 text-base shrink-0"></i>
+          <span id="login-error-text">Nama pengguna atau kata sandi salah!</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#0f2d5e] uppercase tracking-wider mb-1.5">Nama Pengguna</label>
+          <div class="relative">
+            <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-amber-600/80"></i>
+            <input type="text" id="login-username" required placeholder="Masukkan nama pengguna" oninput="hideLoginError()"
+              class="w-full pl-10 pr-4 py-2.5 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#0f2d5e] uppercase tracking-wider mb-1.5">Kata Sandi</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-amber-600/80"></i>
+            <input type="password" id="login-password" required placeholder="Masukkan kata sandi" oninput="hideLoginError()"
+              class="w-full pl-10 pr-10 py-2.5 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+            <button type="button" id="toggle-password-btn" aria-label="Tampilkan atau sembunyikan kata sandi" title="Tampilkan kata sandi"
+              onclick="togglePasswordVisibility()"
+              class="absolute right-3 top-2.5 w-6 h-6 flex items-center justify-center text-slate-400 hover:text-[#0f2d5e] transition select-none">
+              <i id="toggle-password-icon" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-[#0f2d5e] to-[#1e40af] hover:from-[#091b3a] hover:to-[#0f2d5e] text-amber-100 font-semibold py-3 rounded-xl shadow-lg shadow-[#0f2d5e]/25 border border-amber-400/40 transition transform active:scale-[0.98] mt-2">
+          Masuk <i class="fa-solid fa-arrow-right ml-1.5 text-amber-400"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LAYOUT UTAMA -->
+  <div id="app-view" class="hidden flex-1 flex flex-col">
+    <header class="bg-[#fffdf7] border-b border-amber-300/60 sticky top-0 z-30 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl overflow-hidden shadow-sm border border-amber-500 bg-[#fbf7ee] shrink-0">
+            <img src="https://drive.google.com/thumbnail?id=1sdv3ziWc1gbx93971jdxIxScv5-ndfkf&sz=w500"
+                 onerror="this.onerror=null; this.src='https://placehold.co/80x80/0f2d5e/f59e0b?text=GEU';"
+                 alt="Logo Griyo Eyang Uti"
+                 class="w-full h-full object-cover">
+          </div>
+          <div>
+            <h2 class="font-bold text-[#0f2d5e] leading-tight font-javanese">Griyo Eyang <span class="text-amber-600">Uti</span></h2>
+            <span id="user-role-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-[#0f2d5e]">Role</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div class="hidden sm:block text-right">
+            <p id="nav-user-name" class="text-sm font-semibold text-[#0f2d5e]">Nama User</p>
+            <p id="nav-user-sub" class="text-xs text-slate-500">Info</p>
+          </div>
+          <button onclick="openModalLogout()" class="px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl text-sm font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-right-from-bracket"></i> <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
+      <!-- DASHBOARD ADMIN -->
+      <div id="admin-dashboard" class="hidden space-y-6 fade-in">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div class="bg-[#fffdf7] p-5 rounded-2xl border border-amber-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Total Kamar</span>
+              <div class="w-8 h-8 rounded-lg bg-[#0f2d5e]/10 text-[#0f2d5e] flex items-center justify-center"><i class="fa-solid fa-door-open"></i></div>
+            </div>
+            <p id="stat-total-kamar" class="text-2xl font-bold text-[#0f2d5e]">0</p>
+            <p id="stat-kamar-info" class="text-xs text-slate-500 mt-1">0 terisi • 0 kosong</p>
+          </div>
+
+          <div class="bg-[#fffdf7] p-5 rounded-2xl border border-amber-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Penghuni Aktif</span>
+              <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-users"></i></div>
+            </div>
+            <p id="stat-total-penghuni" class="text-2xl font-bold text-[#0f2d5e]">0</p>
+            <p class="text-xs text-emerald-700 mt-1">Terdaftar di sistem</p>
+          </div>
+
+          <div class="bg-[#fffdf7] p-5 rounded-2xl border border-amber-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Pemasukan Lunas</span>
+              <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+            <p id="stat-pendapatan" class="text-2xl font-bold text-[#0f2d5e]">Rp 0</p>
+            <p class="text-xs text-slate-500 mt-1">Total terkonfirmasi</p>
+          </div>
+
+          <div class="bg-[#fffdf7] p-5 rounded-2xl border border-amber-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Belum Lunas</span>
+              <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+            </div>
+            <p id="stat-belum-lunas" class="text-2xl font-bold text-[#0f2d5e]">0</p>
+            <p class="text-xs text-amber-700 mt-1">Tagihan pending</p>
+          </div>
+
+          <div class="bg-[#fffdf7] p-5 rounded-2xl border border-amber-200/80 shadow-sm col-span-2 md:col-span-1">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Laporan / Keluhan</span>
+              <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            </div>
+            <p id="stat-total-pengaduan" class="text-2xl font-bold text-[#0f2d5e]">0</p>
+            <p id="stat-pengaduan-info" class="text-xs text-rose-600 mt-1">0 belum selesai • 0 selesai</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 pb-1">
+          <button onclick="switchAdminTab('kos')" id="tab-btn-kos" class="admin-tab-btn px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#fffdf7] text-[#0f2d5e] border border-amber-200/80 flex items-center justify-center sm:justify-start gap-1.5 transition"><i class="fa-solid fa-building text-amber-600"></i>Daftar Properti</button>
+          <button onclick="switchAdminTab('kamar')" id="tab-btn-kamar" class="admin-tab-btn px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#0f2d5e] text-amber-100 border border-amber-400/50 flex items-center justify-center sm:justify-start gap-1.5 transition">Data Kamar</button>
+          <button onclick="switchAdminTab('penghuni')" id="tab-btn-penghuni" class="admin-tab-btn px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#fffdf7] text-[#0f2d5e] border border-amber-200/80 flex items-center justify-center sm:justify-start gap-1.5 transition">Penghuni</button>
+          <button onclick="switchAdminTab('tagihan')" id="tab-btn-tagihan" class="admin-tab-btn px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#fffdf7] text-[#0f2d5e] border border-amber-200/80 flex items-center justify-center sm:justify-start gap-1.5 transition">Tagihan & Pembayaran</button>
+          <button onclick="switchAdminTab('pengaduan')" id="tab-btn-pengaduan" class="admin-tab-btn col-span-2 sm:col-span-1 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#fffdf7] text-[#0f2d5e] border border-amber-200/80 flex items-center justify-center sm:justify-start gap-1.5 transition">Laporan / Keluhan</button>
+          <button onclick="switchAdminTab('info')" id="tab-btn-info" class="admin-tab-btn col-span-2 sm:col-span-1 px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#fffdf7] text-[#0f2d5e] border border-amber-200/80 flex items-center justify-center sm:justify-start gap-1.5 transition"><i class="fa-solid fa-sliders text-amber-600"></i>Info & Tata Tertib</button>
+        </div>
+
+        <div id="admin-tab-kos" class="admin-tab-content hidden bg-[#fffdf7] rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-amber-100 flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h3 class="font-bold text-[#0f2d5e]">Daftar Properti / Cabang Kos</h3>
+              <p class="text-xs text-slate-500">Kelola semua lokasi kos milik Anda</p>
+            </div>
+            <button onclick="openModal('modal-tambah-kos')" class="px-4 py-2 bg-[#0f2d5e] hover:bg-[#091b3a] text-amber-100 text-xs font-semibold rounded-xl transition">
+              <i class="fa-solid fa-plus mr-1 text-amber-400"></i> Tambah Kos
+            </button>
+          </div>
+          <div id="grid-admin-kos" class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div id="admin-tab-kamar" class="admin-tab-content bg-[#fffdf7] rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-amber-100 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+              <button id="btn-back-to-kos" onclick="resetFilterKos()" class="hidden px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-[#0f2d5e] rounded-lg text-xs font-semibold transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Semua Kos
+              </button>
+              <div>
+                <h3 id="title-daftar-kamar" class="font-bold text-[#0f2d5e]">Daftar Kamar Kos</h3>
+                <p id="subtitle-daftar-kamar" class="text-xs text-slate-500">Menampilkan semua kamar dari seluruh cabang</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="filter-kamar-kos" onchange="handleFilterKamarKosChange()" class="px-3 py-2 border border-amber-200 rounded-xl text-xs bg-white text-[#0f2d5e] focus:outline-none focus:ring-2 focus:ring-[#0f2d5e]">
+                <option value="">Semua Properti</option>
+              </select>
+              <button onclick="openModalTambahKamar()" class="px-4 py-2 bg-[#0f2d5e] hover:bg-[#091b3a] text-amber-100 text-xs font-semibold rounded-xl transition">
+                <i class="fa-solid fa-plus mr-1 text-amber-400"></i> Tambah Kamar
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-[#fbf7ee] text-[#0f2d5e] text-xs uppercase font-bold">
+                <tr>
+                  <th class="px-5 py-3">No. Kamar</th>
+                  <th class="px-5 py-3">Tipe</th>
+                  <th class="px-5 py-3">Harga / Bulan</th>
+                  <th class="px-5 py-3">Status</th>
+                  <th class="px-5 py-3">Penghuni</th>
+                  <th class="px-5 py-3">Fasilitas</th>
+                  <th class="px-5 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="table-admin-kamar" class="divide-y divide-amber-100/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="admin-tab-penghuni" class="admin-tab-content hidden bg-[#fffdf7] rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-amber-100 flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h3 class="font-bold text-[#0f2d5e]">Daftar Penghuni Aktif</h3>
+              <p class="text-xs text-slate-500">Kelola akun penghuni, pindah kamar, dan reset password</p>
+            </div>
+            <button onclick="openModal('modal-tambah-penghuni')" class="px-4 py-2 bg-[#0f2d5e] hover:bg-[#091b3a] text-amber-100 text-xs font-semibold rounded-xl transition">
+              <i class="fa-solid fa-user-plus mr-1 text-amber-400"></i> Tambah Penghuni
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-[#fbf7ee] text-[#0f2d5e] text-xs uppercase font-bold">
+                <tr>
+                  <th class="px-5 py-3">Nama Lengkap</th>
+                  <th class="px-5 py-3">Username</th>
+                  <th class="px-5 py-3">No. Kamar</th>
+                  <th class="px-5 py-3">No. HP</th>
+                  <th class="px-5 py-3">Tgl Masuk</th>
+                  <th class="px-5 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="table-admin-penghuni" class="divide-y divide-amber-100/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="admin-tab-tagihan" class="admin-tab-content hidden bg-[#fffdf7] rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-amber-100 flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h3 class="font-bold text-[#0f2d5e]">Tagihan & Pembayaran</h3>
+              <p class="text-xs text-slate-500">Buat tagihan sewa, verifikasi bukti bayar, dan cetak invoice</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="filter-tagihan-bulan" onchange="renderAdminTagihan()" class="px-3 py-2 border border-amber-200 rounded-xl text-xs bg-white text-[#0f2d5e]">
+                <option value="">Semua Bulan</option>
+                <option value="januari">Januari</option>
+                <option value="februari">Februari</option>
+                <option value="maret">Maret</option>
+                <option value="april">April</option>
+                <option value="mei">Mei</option>
+                <option value="juni">Juni</option>
+                <option value="juli">Juli</option>
+                <option value="agustus">Agustus</option>
+                <option value="september">September</option>
+                <option value="oktober">Oktober</option>
+                <option value="november">November</option>
+                <option value="desember">Desember</option>
+              </select>
+              <select id="filter-tagihan-tahun" onchange="renderAdminTagihan()" class="px-3 py-2 border border-amber-200 rounded-xl text-xs bg-white text-[#0f2d5e]">
+                <option value="">Semua Tahun</option>
+              </select>
+              <button onclick="resetFilterTagihan()" class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-[#0f2d5e] rounded-xl text-xs font-semibold">Reset</button>
+              <button onclick="openModal('modal-tambah-tagihan')" class="px-4 py-2 bg-[#0f2d5e] hover:bg-[#091b3a] text-amber-100 text-xs font-semibold rounded-xl transition">
+                <i class="fa-solid fa-plus mr-1 text-amber-400"></i> Buat Tagihan
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-[#fbf7ee] text-[#0f2d5e] text-xs uppercase font-bold">
+                <tr>
+                  <th class="px-5 py-3">Penghuni</th>
+                  <th class="px-5 py-3">Kamar</th>
+                  <th class="px-5 py-3">Periode</th>
+                  <th class="px-5 py-3">Nominal</th>
+                  <th class="px-5 py-3">Status</th>
+                  <th class="px-5 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="table-admin-tagihan" class="divide-y divide-amber-100/70"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="admin-tab-pengaduan" class="admin-tab-content hidden bg-[#fffdf7] rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-amber-100">
+            <h3 class="font-bold text-[#0f2d5e]">Laporan / Keluhan Penghuni</h3>
+            <p class="text-xs text-slate-500">Tindak lanjuti keluhan fasilitas dari penghuni beserta durasi pengerjaannya</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-[#fbf7ee] text-[#0f2d5e] text-xs uppercase font-bold">
+                <tr>
+                  <th class="px-5 py-3">Tanggal</th>
+                  <th class="px-5 py-3">Penghuni</th>
+                  <th class="px-5 py-3">Keluhan / Laporan</th>
+                  <th class="px-5 py-3">Status</th>
+                  <th class="px-5 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="table-admin-pengaduan" class="divide-y divide-amber-100/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- DASHBOARD PENGHUNI -->
+      <div id="penghuni-dashboard" class="hidden space-y-6 fade-in">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 pb-1">
+          <button onclick="switchPenghuniTab('dashboard')" id="p-tab-btn-dashboard" class="penghuni-tab-btn w-full sm:w-auto px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#0f2d5e] text-amber-100 border border-amber-400/50 flex items-center justify-center sm:justify-start gap-2 transition whitespace-nowrap shadow-sm">
+            <i class="fa-solid fa-house text-amber-400 shrink-0"></i>
+            <span class="truncate">Halaman Utama</span>
+          </button>
+          <button onclick="switchPenghuniTab('tagihan')" id="p-tab-btn-tagihan" class="penghuni-tab-btn w-full sm:w-auto px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#fffdf7] text-[#0f2d5e] border border-amber-200/80 flex items-center justify-center sm:justify-start gap-2 transition whitespace-nowrap shadow-sm">
+            <i class="fa-solid fa-file-invoice text-amber-600 shrink-0"></i>
+            <span class="truncate">Tagihan Sewa</span>
+          </button>
+          <button onclick="switchPenghuniTab('pengaduan')" id="p-tab-btn-pengaduan" class="penghuni-tab-btn w-full sm:w-auto px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#fffdf7] text-[#0f2d5e] border border-amber-200/80 flex items-center justify-center sm:justify-start gap-2 transition whitespace-nowrap shadow-sm">
+            <i class="fa-solid fa-screwdriver-wrench text-amber-600 shrink-0"></i>
+            <span class="truncate">Laporan</span>
+          </button>
+          <button onclick="switchPenghuniTab('profil')" id="p-tab-btn-profil" class="penghuni-tab-btn w-full sm:w-auto px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#fffdf7] text-[#0f2d5e] border border-amber-200/80 flex items-center justify-center sm:justify-start gap-2 transition whitespace-nowrap shadow-sm">
+            <i class="fa-solid fa-id-card text-amber-600 shrink-0"></i>
+            <span class="truncate">Profil</span>
+          </button>
+          <button onclick="switchPenghuniTab('tentang')" id="p-tab-btn-tentang" class="penghuni-tab-btn col-span-2 sm:col-span-1 w-full sm:w-auto px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#fffdf7] text-[#0f2d5e] border border-amber-200/80 flex items-center justify-center sm:justify-start gap-2 transition whitespace-nowrap shadow-sm">
+            <i class="fa-solid fa-circle-info text-amber-600 shrink-0"></i>
+            <span class="truncate">Tentang Kami</span>
+          </button>
+        </div>
+
+        <div id="penghuni-tab-dashboard" class="penghuni-tab-content space-y-6">
+          <div class="bg-gradient-to-br from-[#091b3a] via-[#0f2d5e] to-[#1e3a8a] text-white rounded-3xl p-6 shadow-xl border border-amber-400/40 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div class="space-y-3 min-w-0 flex-1">
+              <div>
+                <p class="text-xs text-amber-200 uppercase tracking-wider font-semibold">Selamat Datang,</p>
+                <h2 id="p-nama-penghuni" class="text-2xl font-bold text-white leading-tight mt-0.5">-</h2>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span id="p-kamar-no" class="px-3 py-1 bg-amber-400/20 text-amber-200 border border-amber-300/40 rounded-full font-bold">Kamar -</span>
+                <span id="p-kamar-fasilitas" class="text-slate-200">-</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-white/15 text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <i class="fa-solid fa-user text-amber-300 shrink-0"></i>
+                  <span class="text-amber-100/80">Nama:</span>
+                  <span id="p-card-nama" class="font-semibold text-white truncate">-</span>
+                </div>
+                <div class="flex items-center gap-2 min-w-0">
+                  <i class="fa-solid fa-id-card text-amber-300 shrink-0"></i>
+                  <span class="text-amber-100/80">NIK:</span>
+                  <span id="p-card-nik" class="font-semibold text-white truncate">-</span>
+                </div>
+                <div class="flex items-center gap-2 min-w-0">
+                  <i class="fa-solid fa-phone text-amber-300 shrink-0"></i>
+                  <span class="text-amber-100/80">No. HP:</span>
+                  <span id="p-card-hp" class="font-semibold text-white truncate">-</span>
+                </div>
+                <div class="flex items-center gap-2 min-w-0">
+                  <i class="fa-solid fa-envelope text-amber-300 shrink-0"></i>
+                  <span class="text-amber-100/80">Email:</span>
+                  <span id="p-card-email" class="font-semibold text-white truncate">-</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-[#091b3a]/40 backdrop-blur-sm px-5 py-4 rounded-2xl border border-amber-300/30 text-left sm:text-right w-full sm:w-auto shrink-0">
+              <p class="text-xs text-amber-200 whitespace-nowrap">Harga Sewa / Bulan</p>
+              <p id="p-kamar-harga" class="text-2xl font-bold text-amber-300 whitespace-nowrap tabular-nums mt-0.5">Rp 0</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div onclick="switchPenghuniTab('tagihan')" role="button" tabindex="0"
+              onkeydown="if(event.key==='Enter'||event.key===' ') switchPenghuniTab('tagihan')"
+              class="bg-[#fffdf7] p-5 rounded-2xl border border-amber-200/80 shadow-sm cursor-pointer hover:border-amber-400 hover:shadow-md transition group">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Status Tagihan</span>
+                <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center group-hover:bg-[#0f2d5e] group-hover:text-amber-300 transition">
+                  <i class="fa-solid fa-file-invoice-dollar"></i>
+                </div>
+              </div>
+              <p id="p-stat-tagihan" class="text-xl font-bold text-[#0f2d5e]">-</p>
+              <p id="p-stat-tagihan-sub" class="text-xs text-slate-500 mt-1">Klik untuk lihat tagihan sewa</p>
+            </div>
+
+            <div class="bg-[#fffdf7] p-5 rounded-2xl border border-amber-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Laporan Berjalan</span>
+                <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                  <i class="fa-solid fa-screwdriver-wrench"></i>
+                </div>
+              </div>
+              <p id="p-stat-laporan" class="text-xl font-bold text-[#0f2d5e]">0 Laporan</p>
+              <p id="p-stat-laporan-sub" class="text-xs text-slate-500 mt-1">Status laporan kerusakan</p>
+            </div>
+
+            <div class="bg-[#fffdf7] p-5 rounded-2xl border border-amber-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Tanggal Masuk</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                  <i class="fa-solid fa-calendar-check"></i>
+                </div>
+              </div>
+              <p id="p-stat-tgl-masuk" class="text-xl font-bold text-[#0f2d5e]">-</p>
+              <p class="text-xs text-emerald-700 mt-1">Penghuni aktif</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-[#fffdf7] rounded-2xl border border-amber-200/80 shadow-sm p-5 space-y-4">
+              <h3 class="font-bold text-[#0f2d5e] flex items-center gap-2">
+                <i class="fa-solid fa-circle-info text-amber-600"></i> Info Penting & Kontak
+              </h3>
+              <div class="p-4 rounded-xl bg-[#fbf7ee] border border-amber-200/70 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-[#0f2d5e] text-amber-300 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-wifi"></i>
+                  </div>
+                  <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">WiFi Kos</p>
+                    <p id="p-wifi-ssid" class="text-sm font-bold text-[#0f2d5e]">GriyoEyangUti_5G</p>
+                    <p class="text-xs font-mono text-slate-600">Sandi: <span id="wifi-pass-text" class="font-bold text-[#0f2d5e]">eyanguti2026</span></p>
+                  </div>
+                </div>
+                <button type="button" onclick="salinWifiPass()"
+                  class="px-3 py-2 bg-white hover:bg-[#0f2d5e] text-[#0f2d5e] hover:text-amber-100 border border-amber-200 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                  <i class="fa-regular fa-copy"></i> Salin
+                </button>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                  </div>
+                  <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Kontak Darurat / Pengelola</p>
+                    <p id="p-kontak-nama" class="text-sm font-bold text-slate-800">Pengelola Griyo Eyang Uti</p>
+                    <p id="p-kontak-wa-text" class="text-xs text-slate-600">0812-3456-7890</p>
+                  </div>
+                </div>
+                <a id="p-kontak-wa-link" href="https://wa.me/6281234567890?text=Halo%20Pengelola%20Griyo%20Eyang%20Uti%2C%20saya%20butuh%20bantuan." target="_blank" rel="noopener noreferrer"
+                  class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                  <i class="fa-brands fa-whatsapp"></i> Chat WA
+                </a>
+              </div>
+            </div>
+
+            <div class="bg-[#fffdf7] rounded-2xl border border-amber-200/80 shadow-sm p-5 space-y-3">
+              <h3 class="font-bold text-[#0f2d5e] flex items-center gap-2">
+                <i class="fa-solid fa-scroll text-amber-600"></i> Tata Tertib Singkat Kos
+              </h3>
+              <ul id="p-tata-tertib-list" class="space-y-2.5 text-sm text-slate-700"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="penghuni-tab-tagihan" class="penghuni-tab-content hidden bg-[#fffdf7] rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-amber-100 flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h3 class="font-bold text-[#0f2d5e]"><i class="fa-solid fa-file-invoice mr-2 text-amber-600"></i>Tagihan Sewa Saya</h3>
+              <p class="text-xs text-slate-500">Daftar tagihan bulanan, upload bukti pembayaran, dan unduh invoice</p>
+            </div>
+          </div>
+          <div id="list-penghuni-tagihan" class="divide-y divide-amber-100/70"></div>
+        </div>
+
+        <div id="penghuni-tab-pengaduan" class="penghuni-tab-content hidden space-y-6">
+          <div class="bg-[#fffdf7] rounded-2xl border border-amber-200/80 shadow-sm p-5">
+            <h3 class="font-bold text-[#0f2d5e] mb-1"><i class="fa-solid fa-triangle-exclamation mr-2 text-amber-600"></i>Kirim Laporan Kerusakan / Keluhan</h3>
+            <p class="text-xs text-slate-500 mb-4">Laporkan kendala fasilitas kamar agar segera ditindaklanjuti pengelola</p>
+            <form onsubmit="handleKirimPengaduan(event)" class="space-y-3">
+              <textarea id="input-keluhan" rows="3" required placeholder="Contoh: AC kurang dingin, lampu kamar mandi mati, dll..."
+                class="w-full px-3.5 py-2.5 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition"></textarea>
+              <button type="submit"
+                class="px-5 py-2.5 bg-gradient-to-r from-[#0f2d5e] to-[#1e40af] hover:from-[#091b3a] hover:to-[#0f2d5e] text-amber-100 border border-amber-400/40 rounded-xl text-sm font-semibold shadow-md transition">
+                <i class="fa-solid fa-paper-plane mr-1.5 text-amber-400"></i> Kirim Laporan
+              </button>
+            </form>
+          </div>
+          <div class="bg-[#fffdf7] rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-amber-100">
+              <h3 class="font-bold text-[#0f2d5e]"><i class="fa-solid fa-clock-rotate-left mr-2 text-amber-600"></i>Riwayat Laporan Saya</h3>
+            </div>
+            <div id="list-penghuni-pengaduan" class="p-5 space-y-2.5"></div>
+          </div>
+        </div>
+
+        <div id="penghuni-tab-profil" class="penghuni-tab-content hidden bg-[#fffdf7] rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-amber-100">
+            <h3 class="font-bold text-[#0f2d5e]"><i class="fa-solid fa-id-card mr-2 text-amber-600"></i>Profil Penghuni</h3>
+            <p class="text-xs text-slate-500">Lengkapi data diri, kontak darurat, dan informasi kendaraan Anda. Tanda <span class="text-rose-500 font-bold">*</span> wajib diisi.</p>
+          </div>
+          <form onsubmit="handleSimpanProfil(event)" class="p-5 space-y-6">
+            <div class="space-y-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-[#0f2d5e] border-b border-amber-200/70 pb-2">
+                <i class="fa-solid fa-user mr-1.5 text-amber-600"></i> Data Diri Sesuai KTP
+              </h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="text-xs font-semibold text-[#0f2d5e]">Nama Lengkap <span class="text-rose-500">*</span></label>
+                  <input type="text" id="prof-nama" required placeholder="Sesuai KTP" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-[#0f2d5e]">NIK (Sesuai KTP) <span class="text-rose-500">*</span></label>
+                  <input type="text" id="prof-nik" required inputmode="numeric" maxlength="16" oninput="sanitizePhoneInput(this)" placeholder="16 digit NIK" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-[#0f2d5e]">Tempat Lahir <span class="text-rose-500">*</span></label>
+                  <input type="text" id="prof-tempat-lahir" required placeholder="Contoh: Jakarta" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-[#0f2d5e]">Tanggal Lahir <span class="text-rose-500">*</span></label>
+                  <input type="date" id="prof-tgl-lahir" required class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-[#0f2d5e]">Pekerjaan / Instansi <span class="text-rose-500">*</span></label>
+                  <input type="text" id="prof-pekerjaan" required placeholder="Contoh: Karyawan Swasta / Mahasiswa" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-[#0f2d5e]">No. HP / WhatsApp <span class="text-rose-500">*</span></label>
+                  <input type="tel" id="prof-hp" required inputmode="numeric" maxlength="15" oninput="sanitizePhoneInput(this)" placeholder="081234567890" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="text-xs font-semibold text-[#0f2d5e]">Email <span class="text-rose-500">*</span></label>
+                  <input type="email" id="prof-email" required placeholder="nama@email.com" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+                </div>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[#0f2d5e]">Alamat Sesuai KTP <span class="text-rose-500">*</span></label>
+                <textarea id="prof-alamat" required rows="2" placeholder="Alamat lengkap sesuai KTP..." class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition"></textarea>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-[#0f2d5e]">Upload Foto KTP <span class="text-rose-500">*</span></label>
+                <input type="file" id="prof-ktp-input" accept="image/*" onchange="previewProfilImage(event, 'ktp')" class="w-full mt-1.5 text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#0f2d5e] file:text-amber-100 hover:file:bg-[#091b3a] cursor-pointer">
+                <div id="prof-ktp-preview-box" class="hidden mt-2 border border-amber-200 rounded-xl p-2 bg-white inline-block">
+                  <img id="prof-ktp-preview" src="" alt="Preview KTP" class="max-h-40 rounded-lg object-contain">
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-[#0f2d5e] border-b border-amber-200/70 pb-2">
+                <i class="fa-solid fa-phone-volume mr-1.5 text-amber-600"></i> Kontak Darurat
+              </h4>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="text-xs font-semibold text-[#0f2d5e]">Nama Kontak Darurat <span class="text-rose-500">*</span></label>
+                  <input type="text" id="prof-darurat-nama" required placeholder="Nama lengkap" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-[#0f2d5e]">Hubungan <span class="text-rose-500">*</span></label>
+                  <input type="text" id="prof-darurat-hubungan" required placeholder="Contoh: Orang Tua / Saudara" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-[#0f2d5e]">No. HP Kontak Darurat <span class="text-rose-500">*</span></label>
+                  <input type="tel" id="prof-darurat-hp" required inputmode="numeric" maxlength="15" oninput="sanitizePhoneInput(this)" placeholder="081234567890" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-[#0f2d5e] border-b border-amber-200/70 pb-2">
+                <i class="fa-solid fa-car mr-1.5 text-amber-600"></i> Informasi Kendaraan
+              </h4>
+              <div>
+                <label class="text-xs font-semibold text-[#0f2d5e] block mb-2">Jenis Kendaraan <span class="text-rose-500">*</span></label>
+                <div class="flex flex-wrap gap-4">
+                  <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="prof-kend-motor" value="Motor" onchange="toggleKendaraanCheckbox(this)" class="w-4 h-4 rounded border-amber-300 text-[#0f2d5e] focus:ring-[#0f2d5e]">
+                    <span>Motor</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="prof-kend-mobil" value="Mobil" onchange="toggleKendaraanCheckbox(this)" class="w-4 h-4 rounded border-amber-300 text-[#0f2d5e] focus:ring-[#0f2d5e]">
+                    <span>Mobil</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="prof-kend-tidak" value="Tidak Ada" onchange="toggleKendaraanCheckbox(this)" class="w-4 h-4 rounded border-amber-300 text-[#0f2d5e] focus:ring-[#0f2d5e]">
+                    <span>Tidak Ada</span>
+                  </label>
+                </div>
+              </div>
+              <div id="prof-kendaraan-detail" class="space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="text-xs font-semibold text-[#0f2d5e]">Merek dan Warna Kendaraan <span id="prof-kend-merek-req" class="text-rose-500 hidden">*</span></label>
+                    <input type="text" id="prof-kend-merek" placeholder="Contoh: Honda Vario Hitam" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+                  </div>
+                  <div>
+                    <label class="text-xs font-semibold text-[#0f2d5e]">Nomor Polisi Kendaraan <span id="prof-kend-nopol-req" class="text-rose-500 hidden">*</span></label>
+                    <input type="text" id="prof-kend-nopol" placeholder="Contoh: B 1234 XYZ" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 uppercase focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-[#0f2d5e]">Upload Foto Kendaraan <span class="text-slate-400 font-normal">(Opsional)</span></label>
+                  <input type="file" id="prof-kend-input" accept="image/*" onchange="previewProfilImage(event, 'kendaraan')" class="w-full mt-1.5 text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#0f2d5e] file:text-amber-100 hover:file:bg-[#091b3a] cursor-pointer">
+                  <div id="prof-kend-preview-box" class="hidden mt-2 border border-amber-200 rounded-xl p-2 bg-white inline-block">
+                    <img id="prof-kend-preview" src="" alt="Preview Kendaraan" class="max-h-40 rounded-lg object-contain">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-gradient-to-r from-[#0f2d5e] to-[#1e40af] hover:from-[#091b3a] hover:to-[#0f2d5e] text-amber-100 border border-amber-400/40 rounded-xl text-sm font-semibold shadow-md transition">
+              <i class="fa-solid fa-floppy-disk mr-1.5 text-amber-400"></i> Simpan Profil
+            </button>
+          </form>
+
+          <div class="p-5 border-t border-amber-100 bg-[#fbf7ee]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h4 class="text-sm font-bold text-[#0f2d5e]"><i class="fa-solid fa-key mr-1.5 text-amber-600"></i>Keamanan Akun</h4>
+              <p class="text-xs text-slate-500">Ingin mengganti kata sandi login Anda? Klik tombol di samping.</p>
+            </div>
+            <button type="button" onclick="openModalResetPasswordSelf()"
+              class="w-full sm:w-auto px-5 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-key"></i> Reset Password
+            </button>
+          </div>
+        </div>
+
+        <div id="penghuni-tab-tentang" class="penghuni-tab-content hidden bg-[#fffdf7] rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
+          <div class="p-3 sm:p-5 flex justify-center bg-[#fbf7ee]/60">
+            <img src="https://drive.google.com/thumbnail?id=1oV0QbbHmIHBHJtUmdRvI5zZ6jl-EO9TI&sz=w1600"
+                 onerror="this.onerror=null; this.src='https://placehold.co/1200x800/0f2d5e/f59e0b?text=Tentang+Kami+-+Griyo+Eyang+Uti';"
+                 alt="Tentang Kami - Griyo Eyang Uti"
+                 class="w-full h-auto max-w-4xl rounded-xl shadow-sm object-contain border border-amber-200/70">
+          </div>
+          <div class="p-4 border-t border-amber-100 flex justify-center">
+            <button type="button" onclick="switchPenghuniTab('dashboard')"
+              class="w-full sm:w-auto px-6 py-2.5 bg-[#0f2d5e] hover:bg-[#091b3a] text-amber-100 rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-xmark"></i> Tutup
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL-MODAL -->
+  <div id="modal-tambah-kos" class="fixed inset-0 bg-[#091b3a]/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-[#fffdf7] rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in border border-amber-400/40">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-amber-200/70">
+        <h3 class="font-bold text-lg text-[#0f2d5e]"><i class="fa-solid fa-building mr-2 text-amber-600"></i>Tambah Cabang Kos Baru</h3>
+        <button onclick="closeModal('modal-tambah-kos')" class="text-slate-400 hover:text-[#0f2d5e] transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="handleTambahKos(event)" class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-[#0f2d5e]">Nama Kos</label>
+          <input type="text" id="add-k-nama" required placeholder="Contoh: Kos Melati 2" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-[#0f2d5e]">Alamat Lengkap</label>
+          <textarea id="add-k-alamat" rows="2" required placeholder="Jl. Mawar No. 10..." class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-[#0f2d5e]">Tipe Kos</label>
+            <select id="add-k-tipe" required class="w-full px-3.5 py-2 border border-amber-200/80 rounded-xl text-sm bg-white text-[#0f2d5e] mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e]">
+              <option value="Putri">Putri</option>
+              <option value="Putra">Putra</option>
+              <option value="Campur">Campur</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-[#0f2d5e]">Jumlah Kamar</label>
+            <input type="number" id="add-k-jumlah" required min="1" placeholder="10" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-[#0f2d5e]">Kontak / No. WA Pengelola</label>
+          <input type="tel" id="add-k-kontak" required inputmode="numeric" pattern="[0-9]{8,15}" maxlength="15" oninput="sanitizePhoneInput(this)" placeholder="081234567890" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+        </div>
+        <button type="submit" class="w-full bg-gradient-to-r from-[#0f2d5e] to-[#1e40af] hover:from-[#091b3a] hover:to-[#0f2d5e] text-amber-100 border border-amber-400/40 py-2.5 rounded-xl font-semibold text-sm mt-2 shadow-md transition">Simpan Kos</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-kamar" class="fixed inset-0 bg-[#091b3a]/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-[#fffdf7] rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in border border-amber-400/40">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-amber-200/70">
+        <h3 id="modal-kamar-title" class="font-bold text-lg text-[#0f2d5e]">Tambah Kamar Baru</h3>
+        <button type="button" onclick="closeModal('modal-kamar')" class="text-slate-400 hover:text-[#0f2d5e] transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div id="kamar-error-alert" class="hidden mb-3 bg-rose-50 border border-rose-200 text-rose-700 px-3.5 py-2.5 rounded-xl text-xs font-medium flex items-center gap-2">
+        <i class="fa-solid fa-circle-exclamation text-rose-500"></i>
+        <span id="kamar-error-text">Terjadi kesalahan</span>
+      </div>
+      <form id="form-kamar" onsubmit="handleSimpanKamar(event)" class="space-y-3">
+        <input type="hidden" id="kamar-mode" value="add">
+        <input type="hidden" id="kamar-old-no" value="">
+        <div>
+          <label class="text-xs font-semibold text-[#0f2d5e]">Cabang Kos</label>
+          <select id="kamar-id-kos" class="w-full px-3.5 py-2 border border-amber-200/80 rounded-xl text-sm bg-white text-[#0f2d5e] mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e]"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-[#0f2d5e]">No Kamar</label>
+            <input type="text" id="kamar-no" required placeholder="Contoh: A-04" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-[#0f2d5e]">Tipe Kamar</label>
+            <select id="kamar-tipe" required class="w-full px-3.5 py-2 border border-amber-200/80 rounded-xl text-sm bg-white text-[#0f2d5e] mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e]">
+              <option value="VIP AC">VIP AC</option>
+              <option value="Reguler">Reguler</option>
+              <option value="Eksklusif">Eksklusif</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-[#0f2d5e]">Harga / Bulan (Rp)</label>
+            <input type="number" id="kamar-harga" required min="0" placeholder="1500000" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-[#0f2d5e]">Status</label>
+            <select id="kamar-status" required class="w-full px-3.5 py-2 border border-amber-200/80 rounded-xl text-sm bg-white text-[#0f2d5e] mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e]">
+              <option value="Kosong">Kosong</option>
+              <option value="Terisi">Terisi</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-[#0f2d5e]">Fasilitas</label>
+          <textarea id="kamar-fasilitas" rows="2" required placeholder="AC, WiFi, KM Dalam..." class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition"></textarea>
+        </div>
+        <button type="submit" id="btn-submit-kamar" class="w-full bg-gradient-to-r from-[#0f2d5e] to-[#1e40af] hover:from-[#091b3a] hover:to-[#0f2d5e] text-amber-100 border border-amber-400/40 py-2.5 rounded-xl font-semibold text-sm mt-2 shadow-md transition">Simpan Kamar</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-hapus-kamar" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl fade-in text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl mx-auto mb-3"><i class="fa-solid fa-trash-can"></i></div>
+      <h3 class="font-bold text-lg text-slate-800">Hapus Kamar?</h3>
+      <p class="text-sm text-slate-500 mt-1">Anda yakin ingin menghapus kamar <span id="hapus-kamar-label" class="font-bold text-slate-800"></span>? Data yang dihapus tidak dapat dikembalikan.</p>
+      <div class="flex gap-2 mt-5">
+        <button onclick="closeModal('modal-hapus-kamar')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">Batal</button>
+        <button onclick="confirmHapusKamar()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-tambah-penghuni" class="fixed inset-0 bg-[#091b3a]/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-[#fffdf7] rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in border border-amber-400/40">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-amber-200/70">
+        <h3 class="font-bold text-lg text-[#0f2d5e]"><i class="fa-solid fa-user-plus mr-2 text-amber-600"></i>Tambah Penghuni Baru</h3>
+        <button onclick="closeModal('modal-tambah-penghuni')" class="text-slate-400 hover:text-[#0f2d5e] transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="handleTambahPenghuni(event)" class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-[#0f2d5e]">Nama Lengkap</label>
+          <input type="text" id="add-p-nama" required placeholder="Nama Lengkap" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-[#0f2d5e]">Nama Pengguna</label>
+            <input type="text" id="add-p-user" required placeholder="Username Login" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-[#0f2d5e]">Kata Sandi</label>
+            <input type="text" id="add-p-pass" required placeholder="Password" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-[#0f2d5e]">No. Kamar</label>
+            <select id="add-p-kamar" required class="w-full px-3.5 py-2 border border-amber-200/80 rounded-xl text-sm bg-white text-[#0f2d5e] mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e]"></select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-[#0f2d5e]">No. HP / WA</label>
+            <input type="tel" id="add-p-hp" required inputmode="numeric" pattern="[0-9]{8,15}" maxlength="15" oninput="sanitizePhoneInput(this)" placeholder="081234567890" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-gradient-to-r from-[#0f2d5e] to-[#1e40af] hover:from-[#091b3a] hover:to-[#0f2d5e] text-amber-100 border border-amber-400/40 py-2.5 rounded-xl font-semibold text-sm mt-2 shadow-md transition">Simpan Penghuni</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-edit-penghuni" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl fade-in">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg text-slate-800">Edit Data Penghuni</h3>
+        <button type="button" onclick="closeModal('modal-edit-penghuni')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="handleEditPenghuni(event)" class="space-y-3">
+        <input type="hidden" id="edit-p-id">
+        <div>
+          <label class="text-xs font-semibold text-slate-500">Nama Lengkap</label>
+          <input type="text" id="edit-p-nama" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm mt-1">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-500">Username</label>
+            <input type="text" id="edit-p-user" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm mt-1">
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500">No. HP / WA</label>
+            <input type="tel" id="edit-p-hp" required inputmode="numeric" pattern="[0-9]{8,15}" maxlength="15" oninput="sanitizePhoneInput(this)" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm mt-1">
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-500">No Kamar</label>
+          <select id="edit-p-kamar" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-sm bg-white mt-1"></select>
+        </div>
+        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl font-semibold text-sm mt-2">Perbarui Penghuni</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-reset-password" class="fixed inset-0 bg-[#091b3a]/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-[#fffdf7] rounded-2xl max-w-sm w-full p-6 shadow-2xl fade-in border border-amber-400/40">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-amber-200/70">
+        <h3 class="font-bold text-lg text-[#0f2d5e]"><i class="fa-solid fa-key mr-2 text-amber-600"></i>Reset Password</h3>
+        <button type="button" onclick="closeModal('modal-reset-password')" class="text-slate-400 hover:text-[#0f2d5e] transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="handleResetPassword(event)" class="space-y-3">
+        <input type="hidden" id="reset-p-id">
+        <input type="hidden" id="reset-p-mode" value="admin">
+        <p class="text-xs text-slate-600">Masukkan password baru untuk akun <strong id="reset-p-nama" class="text-[#0f2d5e]">-</strong>.</p>
+        <div id="reset-p-old-wrap" class="hidden">
+          <label class="text-xs font-semibold text-[#0f2d5e]">Password Sebelumnya <span class="text-rose-500">*</span></label>
+          <input type="password" id="reset-p-old" placeholder="Masukkan password lama" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-[#0f2d5e]">Password Baru <span class="text-rose-500">*</span></label>
+          <input type="password" id="reset-p-pass" required minlength="3" placeholder="Minimal 3 karakter" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-[#0f2d5e]">Konfirmasi Password Baru <span class="text-rose-500">*</span></label>
+          <input type="password" id="reset-p-confirm" required minlength="3" placeholder="Ulangi password baru" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+        </div>
+        <button type="submit" class="w-full bg-gradient-to-r from-[#0f2d5e] to-[#1e40af] hover:from-[#091b3a] hover:to-[#0f2d5e] text-amber-100 border border-amber-400/40 py-2.5 rounded-xl font-semibold text-sm mt-2 shadow-md transition">Simpan Password Baru</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-logout" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl fade-in text-center">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl mx-auto mb-3"><i class="fa-solid fa-right-from-bracket"></i></div>
+      <h3 class="font-bold text-lg text-slate-800">Yakin akan keluar?</h3>
+      <p class="text-sm text-slate-500 mt-1">Sesi Anda akan diakhiri dan Anda perlu login kembali untuk mengakses dashboard.</p>
+      <div class="flex gap-2 mt-5">
+        <button type="button" onclick="closeModal('modal-logout')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">Batal</button>
+        <button type="button" onclick="confirmLogout()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold">Ya, Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-tambah-tagihan" class="fixed inset-0 bg-[#091b3a]/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-[#fffdf7] rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in border border-amber-400/40 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-amber-200/70">
+        <h3 class="font-bold text-lg text-[#0f2d5e]"><i class="fa-solid fa-file-invoice-dollar mr-2 text-amber-600"></i>Buat Tagihan Baru</h3>
+        <button onclick="closeModal('modal-tambah-tagihan')" class="text-slate-400 hover:text-[#0f2d5e] transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="handleTambahTagihan(event)" class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-[#0f2d5e]">Pilih Penghuni</label>
+          <select id="add-t-penghuni" required onchange="syncNominalTagihan()" class="w-full px-3.5 py-2 border border-amber-200/80 rounded-xl text-sm bg-white text-[#0f2d5e] mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e]"></select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-[#0f2d5e]">Bulan / Tahun</label>
+          <input type="text" id="add-t-bulan" required placeholder="Contoh: Januari 2027" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-[#0f2d5e]">Sewa Kamar (Rp) <span class="text-amber-700 font-normal">(Otomatis sesuai kamar)</span></label>
+          <input type="number" id="add-t-sewa" required min="0" value="0" oninput="hitungTotalTagihan()" placeholder="1500000" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1 focus:outline-none focus:ring-2 focus:ring-[#0f2d5e] focus:bg-white transition">
+        </div>
+        <div class="p-3 bg-[#fbf7ee] border border-amber-200/70 rounded-xl space-y-2.5">
+          <p class="text-xs font-bold text-[#0f2d5e] uppercase tracking-wider">Biaya Lainnya (Opsional)</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-[11px] font-semibold text-slate-600">Biaya Laundry (Rp)</label><input type="number" id="add-t-laundry" min="0" value="0" oninput="hitungTotalTagihan()" class="w-full px-3 py-1.5 bg-white border border-amber-200/80 rounded-lg text-sm mt-1"></div>
+            <div><label class="text-[11px] font-semibold text-slate-600">Utilitas Air (Rp)</label><input type="number" id="add-t-air" min="0" value="0" oninput="hitungTotalTagihan()" class="w-full px-3 py-1.5 bg-white border border-amber-200/80 rounded-lg text-sm mt-1"></div>
+            <div><label class="text-[11px] font-semibold text-slate-600">Biaya Perbaikan (Rp)</label><input type="number" id="add-t-perbaikan" min="0" value="0" oninput="hitungTotalTagihan()" class="w-full px-3 py-1.5 bg-white border border-amber-200/80 rounded-lg text-sm mt-1"></div>
+            <div><label class="text-[11px] font-semibold text-slate-600">Biaya Lainnya (Rp)</label><input type="number" id="add-t-lainnya" min="0" value="0" oninput="hitungTotalTagihan()" class="w-full px-3 py-1.5 bg-white border border-amber-200/80 rounded-lg text-sm mt-1"></div>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-[#0f2d5e]">Total Tagihan (Rp)</label>
+          <input type="number" id="add-t-nominal" required readonly value="0" class="w-full px-3.5 py-2 bg-amber-50 border border-amber-300 rounded-xl text-sm font-bold text-[#0f2d5e] mt-1">
+        </div>
+        <button type="submit" class="w-full bg-gradient-to-r from-[#0f2d5e] to-[#1e40af] hover:from-[#091b3a] hover:to-[#0f2d5e] text-amber-100 border border-amber-400/40 py-2.5 rounded-xl font-semibold text-sm mt-2 shadow-md transition">Buat Tagihan</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-edit-tagihan" class="fixed inset-0 bg-[#091b3a]/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-[#fffdf7] rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in border border-amber-400/40 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-amber-200/70">
+        <h3 class="font-bold text-lg text-[#0f2d5e]"><i class="fa-solid fa-pen-to-square mr-2 text-amber-600"></i>Edit Tagihan</h3>
+        <button type="button" onclick="closeModal('modal-edit-tagihan')" class="text-slate-400 hover:text-[#0f2d5e] transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="handleEditTagihan(event)" class="space-y-3">
+        <input type="hidden" id="edit-t-id">
+        <div class="p-3 bg-[#fbf7ee] border border-amber-200/70 rounded-xl text-xs"><p class="font-bold text-[#0f2d5e]" id="edit-t-nama-kamar">-</p></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="text-xs font-semibold text-[#0f2d5e]">Bulan / Tahun</label><input type="text" id="edit-t-bulan" required class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1"></div>
+          <div>
+            <label class="text-xs font-semibold text-[#0f2d5e]">Status</label>
+            <select id="edit-t-status" class="w-full px-3.5 py-2 border border-amber-200/80 rounded-xl text-sm bg-white text-[#0f2d5e] mt-1">
+              <option value="Belum Lunas">Belum Lunas</option>
+              <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+              <option value="Lunas">Lunas</option>
+            </select>
+          </div>
+        </div>
+        <div><label class="text-xs font-semibold text-[#0f2d5e]">Sewa Kamar (Rp)</label><input type="number" id="edit-t-sewa" required min="0" value="0" oninput="hitungTotalEditTagihan()" class="w-full px-3.5 py-2 bg-[#fbf7ee] border border-amber-200/80 rounded-xl text-sm mt-1"></div>
+        <div class="p-3 bg-[#fbf7ee] border border-amber-200/70 rounded-xl space-y-2.5">
+          <p class="text-xs font-bold text-[#0f2d5e] uppercase tracking-wider">Biaya Lainnya (Opsional)</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div><label class="text-[11px] font-semibold text-slate-600">Biaya Laundry (Rp)</label><input type="number" id="edit-t-laundry" min="0" value="0" oninput="hitungTotalEditTagihan()" class="w-full px-3 py-1.5 bg-white border border-amber-200/80 rounded-lg text-sm mt-1"></div>
+            <div><label class="text-[11px] font-semibold text-slate-600">Utilitas Air (Rp)</label><input type="number" id="edit-t-air" min="0" value="0" oninput="hitungTotalEditTagihan()" class="w-full px-3 py-1.5 bg-white border border-amber-200/80 rounded-lg text-sm mt-1"></div>
+            <div><label class="text-[11px] font-semibold text-slate-600">Biaya Perbaikan (Rp)</label><input type="number" id="edit-t-perbaikan" min="0" value="0" oninput="hitungTotalEditTagihan()" class="w-full px-3 py-1.5 bg-white border border-amber-200/80 rounded-lg text-sm mt-1"></div>
+            <div><label class="text-[11px] font-semibold text-slate-600">Biaya Lainnya (Rp)</label><input type="number" id="edit-t-lainnya" min="0" value="0" oninput="hitungTotalEditTagihan()" class="w-full px-3 py-1.5 bg-white border border-amber-200/80 rounded-lg text-sm mt-1"></div>
+          </div>
+        </div>
+        <div><label class="text-xs font-semibold text-[#0f2d5e]">Total Tagihan (Rp)</label><input type="number" id="edit-t-nominal" required readonly value="0" class="w-full px-3.5 py-2 bg-amber-50 border border-amber-300 rounded-xl text-sm font-bold text-[#0f2d5e] mt-1"></div>
+        <button type="submit" class="w-full bg-gradient-to-r from-[#0f2d5e] to-[#1e40af] hover:from-[#091b3a] hover:to-[#0f2d5e] text-amber-100 border border-amber-400/40 py-2.5 rounded-xl font-semibold text-sm mt-2 shadow-md transition">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-hapus-tagihan" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl fade-in text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl mx-auto mb-3"><i class="fa-solid fa-trash-can"></i></div>
+      <h3 class="font-bold text-lg text-slate-800">Hapus Tagihan?</h3>
+      <p class="text-sm text-slate-500 mt-1">Anda yakin ingin menghapus tagihan <span id="hapus-tagihan-label" class="font-bold text-slate-800"></span>?</p>
+      <div class="flex gap-2 mt-5">
+        <button type="button" onclick="closeModal('modal-hapus-tagihan')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">Batal</button>
+        <button type="button" onclick="confirmHapusTagihan()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-hapus-penghuni" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl fade-in text-center">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl mx-auto mb-3"><i class="fa-solid fa-user-minus"></i></div>
+      <h3 class="font-bold text-lg text-slate-800">Hapus Penghuni?</h3>
+      <p class="text-sm text-slate-500 mt-1">Anda yakin ingin menghapus penghuni <span id="hapus-penghuni-label" class="font-bold text-slate-800"></span>?</p>
+      <div class="flex gap-2 mt-5">
+        <button type="button" onclick="closeModal('modal-hapus-penghuni')" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold">Batal</button>
+        <button type="button" onclick="confirmHapusPenghuni()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-sm font-semibold">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-detail-penghuni" class="fixed inset-0 bg-[#091b3a]/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-[#fffdf7] rounded-2xl max-w-lg w-full p-6 shadow-2xl fade-in border border-amber-400/40 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-amber-200/70">
+        <div>
+          <h3 class="font-bold text-lg text-[#0f2d5e]"><i class="fa-solid fa-id-card mr-2 text-amber-600"></i>Detail Profil Penghuni</h3>
+          <p id="dp-subtitle" class="text-xs text-slate-500 mt-0.5">-</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-detail-penghuni')" class="text-slate-400 hover:text-[#0f2d5e] transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div id="dp-content" class="space-y-4 text-sm"></div>
+      <button type="button" onclick="closeModal('modal-detail-penghuni')" class="w-full mt-5 py-2.5 bg-[#0f2d5e] hover:bg-[#091b3a] text-amber-100 rounded-xl text-sm font-semibold transition">Tutup</button>
+    </div>
+  </div>
+
+  <div id="modal-invoice" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 id="modal-inv-title" class="font-bold text-lg text-slate-800"><i class="fa-solid fa-file-invoice text-indigo-600 mr-2"></i>Invoice Pembayaran</h3>
+        <button type="button" onclick="closeModal('modal-invoice')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+
+      <div id="invoice-print-area" class="border border-slate-200 rounded-2xl p-5 bg-slate-50/70 space-y-4">
+        <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <img id="inv-header-logo"
+                 src="https://drive.google.com/thumbnail?id=1bfUoiXJT3zaqbh_nvNTzKsTxMzS0mgca&sz=w500"
+                 onerror="this.onerror=null; this.src='https://placehold.co/240x80/0f2d5e/f59e0b?text=Griyo+Eyang+Uti';"
+                 alt="Logo Griyo Eyang Uti"
+                 class="h-12 w-auto object-contain mb-1">
+            <p id="inv-subtitle" class="text-xs text-slate-500">Bukti Pembayaran Sewa Kos Resmi</p>
+          </div>
+          <div class="text-right">
+            <span id="inv-status-badge" class="px-2.5 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold uppercase">BELUM LUNAS</span>
+            <p id="inv-id" class="text-xs font-bold text-slate-700 mt-1.5">INV-T001</p>
+            <p id="inv-tgl" class="text-[11px] text-slate-500">-</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div><p class="text-slate-400 uppercase font-semibold">Nama Penghuni</p><p id="inv-nama" class="font-bold text-slate-800 text-sm mt-0.5">-</p></div>
+          <div class="text-right"><p class="text-slate-400 uppercase font-semibold">No. Kamar</p><p id="inv-kamar" class="font-bold text-slate-800 text-sm mt-0.5">-</p></div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-4 space-y-2 text-sm">
+          <div class="flex justify-between"><span class="text-slate-600">Sewa Kamar (<span id="inv-bulan">-</span>)</span><span id="inv-nominal" class="font-semibold text-slate-800">Rp 0</span></div>
+          <div id="inv-rincian-extra" class="space-y-1.5 text-xs text-slate-600 border-t border-slate-100 pt-2 hidden"></div>
+          <div class="border-t border-slate-100 pt-2 flex justify-between font-bold text-base">
+            <span id="inv-total-label" class="text-slate-900">Total Tagihan</span>
+            <span id="inv-total" class="text-indigo-600">Rp 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2 mt-5">
+        <button type="button" onclick="cetakInvoice()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition"><i class="fa-solid fa-print mr-1.5"></i> Cetak</button>
+        <button type="button" onclick="downloadInvoice()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold transition"><i class="fa-solid fa-download mr-1.5"></i> Unduh</button>
+        <button type="button" onclick="closeModal('modal-invoice')" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-rincian-tagihan" class="fixed inset-0 bg-[#091b3a]/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="bg-[#fffdf7] rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in border border-amber-400/40">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-amber-200/70">
+        <h3 class="font-bold text-lg text-[#0f2d5e]"><i class="fa-solid fa-receipt mr-2 text-amber-600"></i>Rincian Tagihan</h3>
+        <button type="button" onclick="closeModal('modal-rincian-tagihan')" class="text-slate-400 hover:text-[#0f2d5e] transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div class="p-3 bg-[#fbf7ee] border border-amber-200/70 rounded-xl flex justify-between items-center gap-3">
+          <div><p id="rt-nama" class="font-bold text-[#0f2d5e]">-</p><p id="rt-kamar-bulan" class="text-xs text-slate-500">-</p></div>
+          <span id="rt-status" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700 whitespace-nowrap">-</span>
+        </div>
+        <div id="rt-items" class="bg-white border border-amber-200/70 rounded-xl p-4 space-y-2 text-sm"></div>
+        <div class="p-3.5 bg-amber-50 border border-amber-300 rounded-xl flex justify-between items-center font-bold text-base">
+          <span class="text-[#0f2d5e]">Total Tagihan</span>
+          <span id="rt-total" class="text-[#0f2d5e]">Rp 0</span>
+        </div>
+      </div>
+      <button type="button" onclick="closeModal('modal-rincian-tagihan')" class="w-full mt-5 py-2.5 bg-[#0f2d5e] hover:bg-[#091b3a] text-amber-100 rounded-xl text-sm font-semibold transition">Tutup</button>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // =========================================================================
+    // URL WEB APP GOOGLE APPS SCRIPT ANDA (SUDAH TERPASANG)
+    // =========================================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwcMFXRRc9-GMi9Vu_vQJh2U5Bdsd3sLlTmGZ5LxzVP7B800jHAkat24tt1E23SQAbI/exec';
+
+    let currentUser = null;
+    let adminDataCache = null;
+    let selectedKosFilter = null;
+    let kamarToDelete = null;
+    let penghuniToDelete = null;
+    let tagihanToDelete = null;
+    const isAppsScript = typeof google !== 'undefined' && google.script && google.script.run;
+
+    const showLoading = (show) => {
+      const el = document.getElementById('loading-overlay');
+      if (!el) return;
+      if (show) { el.classList.remove('hidden'); el.classList.add('flex'); }
+      else { el.classList.add('hidden'); el.classList.remove('flex'); }
+    };
+
+    const mockDB = {
+      users: [
+        { ID: 'U001', Username: 'admin', Password: 'admin123', Role: 'pemilik', 'Nama Lengkap': 'H. Ahmad (Pemilik)', 'No Kamar': '-', 'No HP': '081234567890', 'Tanggal Masuk': '2024-01-01' },
+        { ID: 'U002', Username: 'budi', Password: 'budi123', Role: 'penghuni', 'Nama Lengkap': 'Budi Santoso', 'No Kamar': 'A-01', 'No HP': '085678901234', 'Tanggal Masuk': '2025-01-10' },
+        { ID: 'U003', Username: 'siti', Password: 'siti123', Role: 'penghuni', 'Nama Lengkap': 'Siti Aminah', 'No Kamar': 'A-02', 'No HP': '087890123456', 'Tanggal Masuk': '2025-02-01' }
+      ],
+      kamar: [
+        { 'No Kamar': 'A-01', Tipe: 'VIP AC', 'Harga Per Bulan': 1500000, Status: 'Terisi', Fasilitas: 'AC, WiFi, KM Dalam, Kasur Queen', 'Nama Penghuni': 'Budi Santoso', 'ID Kos': 'K001' },
+        { 'No Kamar': 'A-02', Tipe: 'VIP AC', 'Harga Per Bulan': 1500000, Status: 'Terisi', Fasilitas: 'AC, WiFi, KM Dalam, Kasur Queen', 'Nama Penghuni': 'Siti Aminah', 'ID Kos': 'K001' },
+        { 'No Kamar': 'A-03', Tipe: 'VIP AC', 'Harga Per Bulan': 1500000, Status: 'Kosong', Fasilitas: 'AC, WiFi, KM Dalam, Kasur Queen', 'Nama Penghuni': '-', 'ID Kos': 'K002' },
+        { 'No Kamar': 'B-01', Tipe: 'Reguler', 'Harga Per Bulan': 850000, Status: 'Kosong', Fasilitas: 'Kipas, WiFi, KM Luar, Kasur Single', 'Nama Penghuni': '-', 'ID Kos': 'K002' }
+      ],
+      tagihan: [
+        { 'ID Tagihan': 'T001', Username: 'budi', 'Nama Penghuni': 'Budi Santoso', 'No Kamar': 'A-01', 'Bulan/Tahun': 'Desember 2026', Nominal: 1500000, Status: 'Lunas', 'Tanggal Bayar': '2026-12-05', 'Bukti Bayar': '' },
+        { 'ID Tagihan': 'T002', Username: 'siti', 'Nama Penghuni': 'Siti Aminah', 'No Kamar': 'A-02', 'Bulan/Tahun': 'Desember 2026', Nominal: 1500000, Status: 'Belum Lunas', 'Tanggal Bayar': '-', 'Bukti Bayar': '' }
+      ],
+      kos: [
+        { 'ID Kos': 'K001', 'Nama Kos': 'Griyo Eyang Uti - Pusat', Alamat: 'Jl. Merdeka No. 12, Bogor', Tipe: 'Campur', 'Jumlah Kamar': 10, Kontak: '081234567890' },
+        { 'ID Kos': 'K002', 'Nama Kos': 'Griyo Eyang Uti - Cabang 2', Alamat: 'Jl. Pajajaran No. 45, Bogor', Tipe: 'Putri', 'Jumlah Kamar': 8, Kontak: '081234567890' }
+      ],
+      pengaduan: [
+        { ID: 'P001', Tanggal: '2026-12-10 09:00', Username: 'budi', Nama: 'Budi Santoso', 'No Kamar': 'A-01', 'Keluhan / Laporan': 'AC kurang dingin, perlu cuci AC', Status: 'Dikerjakan', 'Tanggal Dikerjakan': '2026-12-10 10:30', 'Tanggal Selesai': '' }
+      ],
+      infoPenting: { wifiSsid: 'GriyoEyangUti_5G', wifiPass: 'eyanguti2026', kontakNama: 'Pengelola Griyo Eyang Uti', kontakWa: '081234567890' },
+      tataTertib: [
+        { id: 'TT1', judul: 'Jam Malam', isi: 'Harap menjaga ketenangan setelah pukul 22.00 WIB demi kenyamanan bersama.', icon: 'fa-moon' },
+        { id: 'TT2', judul: 'Aturan Tamu', isi: 'Tamu dilarang menginap tanpa izin pengelola dan wajib melapor.', icon: 'fa-user-group' },
+        { id: 'TT3', judul: 'Kebersihan', isi: 'Jaga kebersihan kamar, area bersama, dan buang sampah pada tempatnya.', icon: 'fa-broom' },
+        { id: 'TT4', judul: 'Hemat Energi', isi: 'Matikan AC, lampu, dan keran air saat meninggalkan kamar.', icon: 'fa-bolt' }
+      ]
+    };
+
+    const STORAGE_INFO_KEY = 'geu_info_tata_tertib_v1';
+
+    function loadInfoTataTertibStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_INFO_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.infoPenting) mockDB.infoPenting = { ...mockDB.infoPenting, ...parsed.infoPenting };
+          if (Array.isArray(parsed.tataTertib)) mockDB.tataTertib = parsed.tataTertib;
+        }
+      } catch (e) {}
+      return { infoPenting: mockDB.infoPenting, tataTertib: mockDB.tataTertib };
+    }
+
+    function formatWaLinkNumber(noHp) {
+      const digits = String(noHp || '').replace(/\D+/g, '');
+      if (!digits) return '6281234567890';
+      if (digits.startsWith('0')) return '62' + digits.slice(1);
+      return digits;
+    }
+
+    function renderInfoAndTataTertib() {
+      const store = loadInfoTataTertibStore();
+      const info = store.infoPenting;
+      const list = store.tataTertib;
+
+      const pSsid = document.getElementById('p-wifi-ssid');
+      const pPass = document.getElementById('wifi-pass-text');
+      const pKNama = document.getElementById('p-kontak-nama');
+      const pKWaText = document.getElementById('p-kontak-wa-text');
+      const pKWaLink = document.getElementById('p-kontak-wa-link');
+      if (pSsid) pSsid.textContent = info.wifiSsid || '-';
+      if (pPass) pPass.textContent = info.wifiPass || '-';
+      if (pKNama) pKNama.textContent = info.kontakNama || 'Pengelola Griyo Eyang Uti';
+      if (pKWaText) pKWaText.textContent = info.kontakWa || '-';
+      if (pKWaLink) {
+        const waNum = formatWaLinkNumber(info.kontakWa);
+        const msg = encodeURIComponent(`Halo ${info.kontakNama || 'Pengelola Griyo Eyang Uti'}, saya butuh bantuan.`);
+        pKWaLink.href = `https://wa.me/${waNum}?text=${msg}`;
+      }
+
+      const pList = document.getElementById('p-tata-tertib-list');
+      if (pList) {
+        pList.innerHTML = list.length ? '' : '<li class="text-xs text-slate-400">Belum ada tata tertib.</li>';
+        list.forEach(item => {
+          const iconColor = item.icon === 'fa-bolt' ? 'text-amber-600' : 'text-[#0f2d5e]';
+          pList.innerHTML += `
+            <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#fbf7ee]/80 border border-amber-100">
+              <i class="fa-solid ${item.icon || 'fa-circle-check'} ${iconColor} mt-0.5 shrink-0"></i>
+              <span><strong>${item.judul}:</strong> ${item.isi}</span>
+            </li>`;
+        });
+      }
+    }
+
+    function salinWifiPass() {
+      const pass = (loadInfoTataTertibStore().infoPenting.wifiPass || '').trim();
+      if (pass) salinTeks(pass, 'Password WiFi');
+    }
+
+    const togglePasswordVisibility = () => {
+      const input = document.getElementById('login-password');
+      const icon = document.getElementById('toggle-password-icon');
+      const btn = document.getElementById('toggle-password-btn');
+      if (!input || !icon) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      icon.className = isHidden ? 'fa-solid fa-eye-slash text-indigo-600' : 'fa-solid fa-eye';
+      if (btn) btn.title = isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
+    };
+
+    /**
+     * Menghubungkan Frontend (GitHub Pages / GAS) dengan Backend (Code.gs)
+     */
+    function callServer(funcName, args, onSuccess, onFailure) {
+      // 1. Jika dijalankan langsung di dalam Google Apps Script
+      if (isAppsScript) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onFailure || (err => showToast('Error: ' + err.message, 'error')))
+          [funcName](...(args || []));
+        return;
+      }
+
+      // 2. Jika dijalankan di GitHub Pages & API_URL sudah diisi
+      if (typeof API_URL === 'string' && API_URL && !API_URL.includes('GANTI_DENGAN_ID_ANDA')) {
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: funcName, args: args || [] })
+        })
+          .then(res => res.json())
+          .then(data => { if (onSuccess) onSuccess(data); })
+          .catch(err => {
+            if (onFailure) onFailure(err);
+            else showToast('Gagal terhubung ke server: ' + err.message, 'error');
+          });
+        return;
+      }
+
+      // 3. Fallback Mode Demo (jika API_URL belum diganti)
+      setTimeout(() => {
+        try {
+          let res = { success: false, message: 'Fungsi demo tidak tersedia.' };
+          if (funcName === 'loginUser') {
+            const [u, p] = args;
+            const user = mockDB.users.find(x => x.Username.toLowerCase() === u.toLowerCase() && x.Password === p);
+            res = user
+              ? { success: true, user: { id: user.ID, username: user.Username, role: user.Role, nama: user['Nama Lengkap'], kamar: user['No Kamar'], noHp: user['No HP'], tglMasuk: user['Tanggal Masuk'] } }
+              : { success: false, message: 'Nama pengguna atau kata sandi salah!' };
+          } else if (funcName === 'getAdminDashboardData') {
+            const kamarTerisi = mockDB.kamar.filter(k => k.Status === 'Terisi').length;
+            const penghuni = mockDB.users.filter(u => u.Role === 'penghuni');
+            const totalPendapatan = mockDB.tagihan.filter(t => t.Status === 'Lunas').reduce((s, t) => s + Number(t.Nominal), 0);
+            const tagihanBelumLunas = mockDB.tagihan.filter(t => t.Status === 'Belum Lunas').length;
+            res = {
+              success: true,
+              stats: { totalKamar: mockDB.kamar.length, kamarTerisi, kamarKosong: mockDB.kamar.length - kamarTerisi, totalPenghuni: penghuni.length, totalPendapatan, tagihanBelumLunas },
+              kos: mockDB.kos, kamar: mockDB.kamar, penghuni, profil: [],
+              tagihan: [...mockDB.tagihan].reverse(), pengaduan: [...mockDB.pengaduan].reverse()
+            };
+          } else if (funcName === 'getPenghuniDashboardData') {
+            const [username, noKamar] = args;
+            res = {
+              success: true,
+              infoKamar: mockDB.kamar.find(k => k['No Kamar'] === noKamar) || null,
+              tagihan: mockDB.tagihan.filter(t => t.Username.toLowerCase() === username.toLowerCase()).reverse(),
+              pengaduan: mockDB.pengaduan.filter(p => p.Username.toLowerCase() === username.toLowerCase()).reverse()
+            };
+          } else if (funcName === 'simpanProfilPenghuni') {
+            res = { success: true, message: 'Data profil berhasil disimpan! (Mode Demo)' };
+          }
+          if (onSuccess) onSuccess(res);
+        } catch (e) {
+          if (onFailure) onFailure(e);
+        }
+      }, 250);
+    }
+
+    const formatRp = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    const formatTanggalDDMMYY = (str) => {
+      if (!str || str === '-') return str || '-';
+      const s = String(str).trim();
+      const matchYMD = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}:\d{2}))?/);
+      if (matchYMD) { const [, y, m, d, t] = matchYMD; return `${d}/${m}/${y}${t ? ' ' + t : ''}`; }
+      const matchDMY = s.match(/^(\d{2})[-/](\d{2})[-/](\d{2,4})(?:\s+(\d{2}:\d{2}))?/);
+      if (matchDMY) { const [, d, m, y, t] = matchDMY; return `${d}/${m}/${y.length === 2 ? '20' + y : y}${t ? ' ' + t : ''}`; }
+      return s;
+    };
+    const escapeHtml = (str) => String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const sanitizePhoneInput = (input) => {
+      if (!input) return '';
+      const cleaned = String(input.value || '').replace(/\D+/g, '');
+      if (input.value !== cleaned) input.value = cleaned;
+      return cleaned;
+    };
+    const showToast = (msg, type = 'success') => {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `${type === 'success' ? 'bg-emerald-600' : 'bg-rose-600'} text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 fade-in`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'}"></i> <span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3500);
+    };
+    const showLoginError = (msg) => {
+      document.getElementById('login-error-text').textContent = msg;
+      document.getElementById('login-error-alert').classList.remove('hidden');
+    };
+    const hideLoginError = () => document.getElementById('login-error-alert').classList.add('hidden');
+    const openModal = (id) => { const el = document.getElementById(id); if (el) { el.classList.remove('hidden'); el.classList.add('flex'); } };
+    const closeModal = (id) => { const el = document.getElementById(id); if (el) { el.classList.add('hidden'); el.classList.remove('flex'); } };
+
+    function handleLogin(e) {
+      e.preventDefault();
+      hideLoginError();
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+      if (!username || !password) return showLoginError('Nama pengguna dan kata sandi wajib diisi!');
+
+      showLoading(true);
+      callServer('loginUser', [username, password], res => {
+        showLoading(false);
+        if (!res || !res.success) {
+          const msg = (res && res.message) ? res.message : 'Nama pengguna atau kata sandi salah!';
+          showLoginError(msg);
+          showToast(msg, 'error');
+          return;
+        }
+        currentUser = res.user;
+        document.getElementById('login-view').classList.add('hidden');
+        document.getElementById('app-view').classList.remove('hidden');
+        document.getElementById('nav-user-name').textContent = currentUser.nama;
+        const badge = document.getElementById('user-role-badge');
+
+        if (currentUser.role === 'pemilik') {
+          badge.textContent = 'Pemilik / Admin';
+          badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700';
+          document.getElementById('nav-user-sub').textContent = 'Administrator';
+          document.getElementById('admin-dashboard').classList.remove('hidden');
+          document.getElementById('penghuni-dashboard').classList.add('hidden');
+          loadAdminData();
+        } else {
+          badge.textContent = 'Penghuni';
+          badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+          document.getElementById('nav-user-sub').textContent = 'Kamar ' + (currentUser.kamar || '-');
+          document.getElementById('penghuni-dashboard').classList.remove('hidden');
+          document.getElementById('admin-dashboard').classList.add('hidden');
+          switchPenghuniTab('dashboard');
+          loadPenghuniData();
+        }
+      }, err => {
+        showLoading(false);
+        const msg = 'Error: ' + (err && err.message ? err.message : err);
+        showLoginError(msg);
+        showToast(msg, 'error');
+      });
+    }
+
+    function openModalLogout() { openModal('modal-logout'); }
+    function confirmLogout() { closeModal('modal-logout'); logout(); }
+    function logout() {
+      currentUser = null;
+      adminDataCache = null;
+      selectedKosFilter = null;
+      document.getElementById('login-form').reset();
+      hideLoginError();
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+      showToast('Anda telah keluar dari sistem.');
+    }
+
+    function switchAdminTab(tabName) {
+      document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-[#0f2d5e]', 'text-amber-100', 'border-amber-400/50');
+        btn.classList.add('bg-[#fffdf7]', 'text-[#0f2d5e]', 'border', 'border-amber-200/80');
+      });
+      const content = document.getElementById('admin-tab-' + tabName);
+      const activeBtn = document.getElementById('tab-btn-' + tabName);
+      if (content) content.classList.remove('hidden');
+      if (activeBtn) {
+        activeBtn.classList.add('bg-[#0f2d5e]', 'text-amber-100', 'border-amber-400/50');
+        activeBtn.classList.remove('bg-[#fffdf7]', 'text-[#0f2d5e]', 'border', 'border-amber-200/80');
+      }
+    }
+
+    function loadAdminData() {
+      showLoading(true);
+      callServer('getAdminDashboardData', [], res => {
+        showLoading(false);
+        if (!res || !res.success) return showToast((res && res.message) || 'Gagal memuat data', 'error');
+        adminDataCache = res;
+
+        document.getElementById('stat-total-kamar').textContent = res.stats.totalKamar;
+        document.getElementById('stat-kamar-info').textContent = `${res.stats.kamarTerisi} terisi • ${res.stats.kamarKosong} kosong`;
+        document.getElementById('stat-total-penghuni').textContent = res.stats.totalPenghuni;
+        document.getElementById('stat-pendapatan').textContent = formatRp(res.stats.totalPendapatan);
+        document.getElementById('stat-belum-lunas').textContent = res.stats.tagihanBelumLunas;
+
+        const listPengaduanStats = res.pengaduan || [];
+        const pengaduanSelesai = listPengaduanStats.filter(pg => pg['Status'] === 'Selesai').length;
+        document.getElementById('stat-total-pengaduan').textContent = listPengaduanStats.length;
+        document.getElementById('stat-pengaduan-info').textContent = `${listPengaduanStats.length - pengaduanSelesai} belum selesai • ${pengaduanSelesai} selesai`;
+
+        const selectKamarKosong = document.getElementById('add-p-kamar');
+        if (selectKamarKosong) {
+          const kosong = (res.kamar || []).filter(k => k['Status'] === 'Kosong');
+          selectKamarKosong.innerHTML = kosong.length
+            ? kosong.map(k => `<option value="${k['No Kamar']}">${k['No Kamar']} (${k['Tipe']} - ${formatRp(k['Harga Per Bulan'])})</option>`).join('')
+            : '<option value="">Tidak ada kamar kosong</option>';
+        }
+
+        const selectPenghuni = document.getElementById('add-t-penghuni');
+        if (selectPenghuni) {
+          const listKamar = res.kamar || [];
+          selectPenghuni.innerHTML = (res.penghuni || []).map(p => {
+            const kamarObj = listKamar.find(k => String(k['No Kamar']).toLowerCase() === String(p['No Kamar']).toLowerCase());
+            const hargaKamar = kamarObj ? Number(kamarObj['Harga Per Bulan'] || 0) : 0;
+            const val = JSON.stringify({ username: p['Username'], nama: p['Nama Lengkap'], noKamar: p['No Kamar'], harga: hargaKamar }).replace(/"/g, '&quot;');
+            return `<option value="${val}">${p['Nama Lengkap']} (${p['No Kamar']}) - ${formatRp(hargaKamar)}</option>`;
+          }).join('');
+          syncNominalTagihan();
+        }
+
+        const selectModalKos = document.getElementById('kamar-id-kos');
+        if (selectModalKos) {
+          selectModalKos.innerHTML = '<option value="">-- Pilih Cabang Kos --</option>' +
+            (res.kos || []).map(k => `<option value="${k['ID Kos']}">${k['Nama Kos']}</option>`).join('');
+        }
+
+        renderAdminKos();
+        populateFilterKamarKos(res.kos || []);
+        renderAdminKamar();
+        renderInfoAndTataTertib();
+
+        const tbPenghuni = document.getElementById('table-admin-penghuni');
+        tbPenghuni.innerHTML = (res.penghuni || []).length ? '' : '<tr><td colspan="6" class="px-5 py-6 text-center text-slate-400">Belum ada data penghuni.</td></tr>';
+        (res.penghuni || []).forEach(p => {
+          const pJson = JSON.stringify(p).replace(/"/g, '&quot;');
+          const safeNama = String(p['Nama Lengkap']).replace(/'/g, "\\'");
+          const safeUser = String(p['Username']).replace(/'/g, "\\'");
+          const safeKamar = String(p['No Kamar'] || '-').replace(/'/g, "\\'");
+          const safeHp = String(p['No HP'] || '-').replace(/'/g, "\\'");
+          tbPenghuni.innerHTML += `
+            <tr class="hover:bg-slate-50">
+              <td class="px-5 py-3.5 font-semibold text-slate-800">${p['Nama Lengkap']}</td>
+              <td class="px-5 py-3.5 text-slate-500">${p['Username']}</td>
+              <td class="px-5 py-3.5"><span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold">${p['No Kamar']}</span></td>
+              <td class="px-5 py-3.5 text-slate-600">${p['No HP']}</td>
+              <td class="px-5 py-3.5 text-slate-500">${formatTanggalDDMMYY(p['Tanggal Masuk'])}</td>
+              <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1">
+                <button onclick="openModalDetailPenghuni('${safeUser}', '${safeNama}', '${safeKamar}', '${safeHp}')" class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-eye"></i> Detail</button>
+                <button onclick="openModalEditPenghuni(${pJson})" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-pen"></i> Edit</button>
+                <button onclick="openModalResetPassword('${p['ID']}', '${safeNama}')" class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-key"></i> Reset</button>
+                <button onclick="openModalHapusPenghuni('${p['ID']}', '${safeNama}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-trash"></i> Hapus</button>
+              </td>
+            </tr>`;
+        });
+
+        populateFilterTagihanTahun(res.tagihan || []);
+        renderAdminTagihan();
+
+        const tbPengaduan = document.getElementById('table-admin-pengaduan');
+        tbPengaduan.innerHTML = (res.pengaduan || []).length ? '' : '<tr><td colspan="5" class="px-5 py-6 text-center text-slate-400">Belum ada laporan atau keluhan.</td></tr>';
+        (res.pengaduan || []).forEach(pg => {
+          const st = pg['Status'] || 'Menunggu';
+          const isSelesai = st === 'Selesai';
+          const isProses = st === 'Dikerjakan' || st === 'Diproses';
+          const badgeClass = isSelesai ? 'bg-emerald-100 text-emerald-700' : (isProses ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700');
+          const infoDurasi = formatDurasiPengaduan(pg);
+          const btnAksi = isSelesai
+            ? '<span class="text-xs text-emerald-600 font-semibold"><i class="fa-solid fa-check"></i> Selesai</span>'
+            : (isProses
+                ? `<button onclick="ubahStatusPengaduan('${pg['ID']}', 'Selesai')" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition">Selesaikan</button>`
+                : `<button onclick="ubahStatusPengaduan('${pg['ID']}', 'Dikerjakan')" class="px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition mr-1">Kerjakan</button>
+                   <button onclick="ubahStatusPengaduan('${pg['ID']}', 'Selesai')" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition">Selesaikan</button>`);
+          tbPengaduan.innerHTML += `
+            <tr class="hover:bg-slate-50">
+              <td class="px-5 py-3.5 text-slate-500 whitespace-nowrap text-xs">${formatTanggalDDMMYY(pg['Tanggal'])}</td>
+              <td class="px-5 py-3.5"><span class="font-semibold text-slate-800">${pg['Nama']}</span> <span class="text-xs text-slate-400">(${pg['No Kamar']})</span></td>
+              <td class="px-5 py-3.5 text-slate-700"><div>${pg['Keluhan / Laporan']}</div>${infoDurasi ? `<div class="text-[11px] text-slate-500 mt-1">${infoDurasi}</div>` : ''}</td>
+              <td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${st}</span></td>
+              <td class="px-5 py-3.5 text-right whitespace-nowrap">${btnAksi}</td>
+            </tr>`;
+        });
+      });
+    }
+
+    function populateFilterTagihanTahun(listTagihan) {
+      const selectTahun = document.getElementById('filter-tagihan-tahun');
+      if (!selectTahun) return;
+      const currentVal = selectTahun.value;
+      const tahunSet = new Set();
+      (listTagihan || []).forEach(t => {
+        const match = String(t['Bulan/Tahun'] || '').match(/\b(20\d{2})\b/);
+        if (match) tahunSet.add(match[1]);
+      });
+      const tahunList = Array.from(tahunSet).sort((a, b) => b - a);
+      selectTahun.innerHTML = '<option value="">Semua Tahun</option>' + tahunList.map(y => `<option value="${y}">${y}</option>`).join('');
+      if (tahunList.includes(currentVal)) selectTahun.value = currentVal;
+    }
+
+    function resetFilterTagihan() {
+      document.getElementById('filter-tagihan-bulan').value = '';
+      document.getElementById('filter-tagihan-tahun').value = '';
+      renderAdminTagihan();
+    }
+
+    const BULAN_ALIAS_MAP = {
+      januari: ['januari', 'jan', '-01-', '/01/'], februari: ['februari', 'pebruari', 'feb', '-02-', '/02/'],
+      maret: ['maret', 'mar', '-03-', '/03/'], april: ['april', 'apr', '-04-', '/04/'],
+      mei: ['mei', 'may', '-05-', '/05/'], juni: ['juni', 'jun', '-06-', '/06/'],
+      juli: ['juli', 'jul', '-07-', '/07/'], agustus: ['agustus', 'agu', 'ags', 'aug', '-08-', '/08/'],
+      september: ['september', 'sep', 'sept', '-09-', '/09/'], oktober: ['oktober', 'okt', 'oct', '-10-', '/10/'],
+      november: ['november', 'nov', '-11-', '/11/'], desember: ['desember', 'des', 'dec', '-12-', '/12/']
+    };
+
+    function matchesBulanFilter(value, filterBulan) {
+      const str = String(value || '').toLowerCase();
+      return (BULAN_ALIAS_MAP[filterBulan] || [filterBulan]).some(a => str.includes(a));
+    }
+
+    function renderAdminTagihan() {
+      const tbTagihan = document.getElementById('table-admin-tagihan');
+      if (!tbTagihan || !adminDataCache) return;
+      const filterBulan = (document.getElementById('filter-tagihan-bulan')?.value || '').toLowerCase();
+      const filterTahun = (document.getElementById('filter-tagihan-tahun')?.value || '').toLowerCase();
+      let list = adminDataCache.tagihan || [];
+      if (filterBulan) list = list.filter(t => matchesBulanFilter(t['Bulan/Tahun'], filterBulan));
+      if (filterTahun) list = list.filter(t => String(t['Bulan/Tahun'] || '').toLowerCase().includes(filterTahun));
+
+      tbTagihan.innerHTML = list.length ? '' : '<tr><td colspan="6" class="px-5 py-6 text-center text-slate-400">Tidak ada data tagihan sesuai filter.</td></tr>';
+      list.forEach(t => {
+        const isLunas = t['Status'] === 'Lunas';
+        const isVerif = t['Status'] === 'Menunggu Verifikasi';
+        const badgeClass = isLunas ? 'bg-emerald-100 text-emerald-700' : (isVerif ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700');
+        const tJson = JSON.stringify(t).replace(/"/g, '&quot;');
+        const btnAksi = isLunas
+          ? `<button onclick="openModalInvoice(${tJson})" class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-file-invoice mr-1"></i> Invoice</button>`
+          : `<button onclick="openModalInvoice(${tJson})" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-file-invoice mr-1"></i> Invoice</button>
+             <button onclick="setTagihanLunas('${t['ID Tagihan']}')" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-check mr-1"></i> Tandai Lunas</button>`;
+        const safeLabel = `${t['Nama Penghuni']} - ${t['Bulan/Tahun']}`.replace(/'/g, "\\'");
+        tbTagihan.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3.5 font-semibold text-slate-800">${t['Nama Penghuni']}</td>
+            <td class="px-5 py-3.5"><span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold">${t['No Kamar']}</span></td>
+            <td class="px-5 py-3.5 text-slate-600">${t['Bulan/Tahun']}</td>
+            <td class="px-5 py-3.5">
+              <button type="button" onclick="openModalRincianTagihan(${tJson})" class="text-left group cursor-pointer focus:outline-none">
+                <div class="font-bold text-[#0f2d5e] group-hover:text-amber-600 underline decoration-dotted decoration-amber-400 underline-offset-4 transition inline-flex items-center gap-1.5">
+                  <span>${formatRp(t['Nominal'])}</span><i class="fa-solid fa-circle-info text-[11px] text-amber-500"></i>
+                </div>
+              </button>
+            </td>
+            <td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${t['Status']}</span></td>
+            <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1">
+              ${btnAksi}
+              <button onclick="openModalEditTagihan(${tJson})" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-pen"></i> Edit</button>
+              <button onclick="openModalHapusTagihan('${t['ID Tagihan']}', '${safeLabel}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-trash"></i> Hapus</button>
+            </td>
+          </tr>`;
+      });
+    }
+
+    function renderAdminKos() {
+      const grid = document.getElementById('grid-admin-kos');
+      if (!grid || !adminDataCache) return;
+      const listKos = adminDataCache.kos || [];
+      grid.innerHTML = listKos.length ? '' : '<p class="text-sm text-slate-400 col-span-full text-center py-6">Belum ada cabang kos.</p>';
+      listKos.forEach(k => {
+        const kamarKosIni = (adminDataCache.kamar || []).filter(km => km['ID Kos'] === k['ID Kos']);
+        const jmlKosong = kamarKosIni.filter(km => km['Status'] === 'Kosong').length;
+        const jmlTerisi = kamarKosIni.filter(km => km['Status'] === 'Terisi').length;
+        grid.innerHTML += `
+          <div onclick="pilihKos('${k['ID Kos']}', '${String(k['Nama Kos']).replace(/'/g, "\\'")}')" class="border border-slate-200 rounded-2xl p-5 hover:border-indigo-400 hover:shadow-md transition cursor-pointer bg-white group">
+            <div class="flex justify-between items-start mb-3">
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition"><i class="fa-solid fa-building"></i></div>
+              <span class="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full text-[11px] font-bold">${k['Tipe']}</span>
+            </div>
+            <h4 class="font-bold text-slate-800 text-base">${k['Nama Kos']}</h4>
+            <p class="text-xs text-slate-500 mt-1 line-clamp-2"><i class="fa-solid fa-location-dot mr-1 text-rose-500"></i>${k['Alamat']}</p>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span class="text-emerald-600 font-semibold">${jmlKosong} Kosong</span>
+              <span class="text-blue-600 font-semibold">${jmlTerisi} Terisi</span>
+              <span class="text-indigo-600 font-semibold">Lihat <i class="fa-solid fa-chevron-right ml-0.5"></i></span>
+            </div>
+          </div>`;
+      });
+    }
+
+    function pilihKos(idKos, namaKos) {
+      selectedKosFilter = { id: idKos, nama: namaKos };
+      const selectKos = document.getElementById('filter-kamar-kos');
+      if (selectKos) selectKos.value = idKos;
+      document.getElementById('btn-back-to-kos').classList.remove('hidden');
+      document.getElementById('title-daftar-kamar').textContent = 'Kamar di ' + namaKos;
+      renderAdminKamar();
+      switchAdminTab('kamar');
+    }
+
+    function resetFilterKos() {
+      selectedKosFilter = null;
+      const selectKos = document.getElementById('filter-kamar-kos');
+      if (selectKos) selectKos.value = '';
+      document.getElementById('btn-back-to-kos').classList.add('hidden');
+      document.getElementById('title-daftar-kamar').textContent = 'Daftar Kamar Kos';
+      renderAdminKamar();
+      switchAdminTab('kos');
+    }
+
+    function populateFilterKamarKos(listKos) {
+      const selectKos = document.getElementById('filter-kamar-kos');
+      if (!selectKos) return;
+      const currentVal = selectedKosFilter ? selectedKosFilter.id : selectKos.value;
+      selectKos.innerHTML = '<option value="">Semua Properti</option>' + (listKos || []).map(k => `<option value="${k['ID Kos']}">${k['Nama Kos']}</option>`).join('');
+      selectKos.value = (currentVal && (listKos || []).some(k => String(k['ID Kos']) === String(currentVal))) ? currentVal : '';
+    }
+
+    function handleFilterKamarKosChange() {
+      const idKos = document.getElementById('filter-kamar-kos')?.value || '';
+      if (!idKos) { resetFilterKos(); switchAdminTab('kamar'); return; }
+      const kosObj = (adminDataCache?.kos || []).find(k => String(k['ID Kos']) === String(idKos));
+      pilihKos(idKos, kosObj ? kosObj['Nama Kos'] : idKos);
+    }
+
+    function renderAdminKamar() {
+      const tbKamar = document.getElementById('table-admin-kamar');
+      if (!tbKamar || !adminDataCache) return;
+      let list = adminDataCache.kamar || [];
+      if (selectedKosFilter) list = list.filter(k => k['ID Kos'] === selectedKosFilter.id);
+      tbKamar.innerHTML = list.length ? '' : '<tr><td colspan="7" class="px-5 py-6 text-center text-slate-400">Belum ada data kamar.</td></tr>';
+      list.forEach(k => {
+        const isTerisi = k['Status'] === 'Terisi';
+        const dataJson = JSON.stringify(k).replace(/"/g, '&quot;');
+        tbKamar.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3.5 font-bold text-slate-800">${k['No Kamar']}</td>
+            <td class="px-5 py-3.5 text-slate-600">${k['Tipe']}</td>
+            <td class="px-5 py-3.5 font-semibold text-slate-800">${formatRp(k['Harga Per Bulan'])}</td>
+            <td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${isTerisi ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'}">${k['Status']}</span></td>
+            <td class="px-5 py-3.5 text-slate-600">${k['Nama Penghuni'] || '-'}</td>
+            <td class="px-5 py-3.5 text-slate-500 text-xs max-w-xs truncate">${k['Fasilitas']}</td>
+            <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1">
+              <button onclick="openModalEditKamar(${dataJson})" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-pen"></i> Edit</button>
+              <button onclick="openModalHapusKamar('${k['No Kamar']}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-trash"></i> Hapus</button>
+            </td>
+          </tr>`;
+      });
+    }
+
+    function openModalTambahKamar() {
+      document.getElementById('modal-kamar-title').textContent = 'Tambah Kamar Baru';
+      document.getElementById('btn-submit-kamar').textContent = 'Simpan Kamar';
+      document.getElementById('kamar-error-alert').classList.add('hidden');
+      document.getElementById('kamar-mode').value = 'add';
+      document.getElementById('kamar-old-no').value = '';
+      document.getElementById('kamar-no').value = '';
+      document.getElementById('kamar-harga').value = '';
+      document.getElementById('kamar-status').value = 'Kosong';
+      document.getElementById('kamar-fasilitas').value = '';
+      document.getElementById('kamar-id-kos').value = selectedKosFilter ? selectedKosFilter.id : '';
+      openModal('modal-kamar');
+    }
+
+    function openModalEditKamar(k) {
+      document.getElementById('modal-kamar-title').textContent = 'Edit Kamar ' + k['No Kamar'];
+      document.getElementById('btn-submit-kamar').textContent = 'Perbarui Kamar';
+      document.getElementById('kamar-error-alert').classList.add('hidden');
+      document.getElementById('kamar-mode').value = 'edit';
+      document.getElementById('kamar-old-no').value = k['No Kamar'];
+      document.getElementById('kamar-id-kos').value = k['ID Kos'] || '';
+      document.getElementById('kamar-no').value = k['No Kamar'];
+      document.getElementById('kamar-tipe').value = k['Tipe'];
+      document.getElementById('kamar-harga').value = k['Harga Per Bulan'];
+      document.getElementById('kamar-status').value = k['Status'];
+      document.getElementById('kamar-fasilitas').value = k['Fasilitas'];
+      openModal('modal-kamar');
+    }
+
+    function handleSimpanKamar(e) {
+      if (e) e.preventDefault();
+      const mode = document.getElementById('kamar-mode').value;
+      const data = {
+        oldNoKamar: document.getElementById('kamar-old-no').value,
+        idKos: document.getElementById('kamar-id-kos').value || '',
+        noKamar: document.getElementById('kamar-no').value.trim(),
+        tipe: document.getElementById('kamar-tipe').value,
+        harga: Number(document.getElementById('kamar-harga').value) || 0,
+        status: document.getElementById('kamar-status').value,
+        fasilitas: document.getElementById('kamar-fasilitas').value.trim() || '-'
+      };
+      showLoading(true);
+      callServer(mode === 'edit' ? 'editKamar' : 'tambahKamar', [data], res => {
+        showLoading(false);
+        if (res && res.success) { closeModal('modal-kamar'); showToast(res.message); loadAdminData(); }
+        else showToast((res && res.message) || 'Gagal menyimpan data kamar.', 'error');
+      });
+    }
+
+    function handleTambahKos(e) {
+      e.preventDefault();
+      const data = {
+        namaKos: document.getElementById('add-k-nama').value.trim(),
+        alamat: document.getElementById('add-k-alamat').value.trim(),
+        tipe: document.getElementById('add-k-tipe').value,
+        jumlahKamar: document.getElementById('add-k-jumlah').value,
+        kontak: sanitizePhoneInput(document.getElementById('add-k-kontak'))
+      };
+      showLoading(true);
+      callServer('tambahKos', [data], res => {
+        showLoading(false);
+        if (res.success) { closeModal('modal-tambah-kos'); showToast(res.message); loadAdminData(); }
+        else showToast(res.message, 'error');
+      });
+    }
+
+    function openModalHapusKamar(noKamar) { kamarToDelete = noKamar; document.getElementById('hapus-kamar-label').textContent = noKamar; openModal('modal-hapus-kamar'); }
+    function confirmHapusKamar() {
+      if (!kamarToDelete) return;
+      showLoading(true);
+      callServer('hapusKamar', [kamarToDelete], res => {
+        showLoading(false); closeModal('modal-hapus-kamar');
+        if (res.success) { showToast(res.message); loadAdminData(); } else showToast(res.message, 'error');
+        kamarToDelete = null;
+      });
+    }
+
+    function handleTambahPenghuni(e) {
+      e.preventDefault();
+      const data = {
+        nama: document.getElementById('add-p-nama').value,
+        username: document.getElementById('add-p-user').value,
+        password: document.getElementById('add-p-pass').value,
+        noKamar: document.getElementById('add-p-kamar').value,
+        noHp: sanitizePhoneInput(document.getElementById('add-p-hp'))
+      };
+      showLoading(true);
+      callServer('tambahPenghuni', [data], res => {
+        showLoading(false);
+        if (res.success) { closeModal('modal-tambah-penghuni'); showToast(res.message); loadAdminData(); }
+        else showToast(res.message, 'error');
+      });
+    }
+
+    function openModalEditPenghuni(p) {
+      document.getElementById('edit-p-id').value = p['ID'];
+      document.getElementById('edit-p-nama').value = p['Nama Lengkap'];
+      document.getElementById('edit-p-user').value = p['Username'];
+      document.getElementById('edit-p-hp').value = p['No HP'];
+      const selectKamar = document.getElementById('edit-p-kamar');
+      const opsiKamar = (adminDataCache?.kamar || []).filter(k => k['Status'] === 'Kosong' || k['No Kamar'] === p['No Kamar']);
+      selectKamar.innerHTML = opsiKamar.map(k => `<option value="${k['No Kamar']}">${k['No Kamar']} (${k['Tipe']} - ${formatRp(k['Harga Per Bulan'])})</option>`).join('');
+      selectKamar.value = p['No Kamar'];
+      openModal('modal-edit-penghuni');
+    }
+
+    function openModalDetailPenghuni(username, nama, noKamar, noHp) {
+      document.getElementById('dp-subtitle').textContent = `${nama} • Kamar ${noKamar} (@${username})`;
+      const listProfil = (adminDataCache && Array.isArray(adminDataCache.profil)) ? adminDataCache.profil : [];
+      let p = listProfil.find(x => String(x['Username'] || '').toLowerCase() === String(username || '').toLowerCase()) || null;
+      const content = document.getElementById('dp-content');
+      if (!p) {
+        content.innerHTML = `<div class="p-5 rounded-xl bg-amber-50 border border-amber-200 text-center space-y-2"><p class="font-semibold text-[#0f2d5e]">Penghuni belum melengkapi data profil</p><p class="text-xs text-slate-600">Kontak: <strong>${escapeHtml(noHp || '-')}</strong></p></div>`;
+      } else {
+        const ttl = [p['Tempat Lahir'], formatTanggalDDMMYY(p['Tanggal Lahir'])].filter(v => v && v !== '-').join(', ') || '-';
+        content.innerHTML = `
+          <div class="p-4 rounded-xl bg-[#fbf7ee] border border-amber-200/70 space-y-2 text-xs">
+            <p><strong>Nama:</strong> ${escapeHtml(p['Nama Lengkap'] || nama)}</p>
+            <p><strong>NIK:</strong> ${escapeHtml(p['NIK'] || '-')}</p>
+            <p><strong>TTL:</strong> ${escapeHtml(ttl)}</p>
+            <p><strong>Pekerjaan:</strong> ${escapeHtml(p['Pekerjaan/Instansi'] || '-')}</p>
+            <p><strong>No. HP:</strong> ${escapeHtml(p['No HP'] || noHp)}</p>
+            <p><strong>Email:</strong> ${escapeHtml(p['Email'] || '-')}</p>
+            <p><strong>Alamat KTP:</strong> ${escapeHtml(p['Alamat KTP'] || '-')}</p>
+            <p><strong>Kontak Darurat:</strong> ${escapeHtml(p['Nama Kontak Darurat'] || '-')} (${escapeHtml(p['Hubungan Darurat'] || '-')}) - ${escapeHtml(p['No HP Darurat'] || '-')}</p>
+            <p><strong>Kendaraan:</strong> ${escapeHtml(p['Jenis Kendaraan'] || '-')} | ${escapeHtml(p['Merek & Warna'] || '-')} | ${escapeHtml(p['No Polisi'] || '-')}</p>
+          </div>`;
+      }
+      openModal('modal-detail-penghuni');
+    }
+
+    function handleEditPenghuni(e) {
+      e.preventDefault();
+      const data = {
+        id: document.getElementById('edit-p-id').value,
+        nama: document.getElementById('edit-p-nama').value.trim(),
+        username: document.getElementById('edit-p-user').value.trim(),
+        noHp: sanitizePhoneInput(document.getElementById('edit-p-hp')),
+        noKamar: document.getElementById('edit-p-kamar').value
+      };
+      showLoading(true);
+      callServer('editPenghuni', [data], res => {
+        showLoading(false);
+        if (res?.success) { closeModal('modal-edit-penghuni'); showToast(res.message); loadAdminData(); }
+        else showToast(res?.message || 'Gagal memperbarui data penghuni.', 'error');
+      });
+    }
+
+    function openModalHapusPenghuni(id, nama) { penghuniToDelete = id; document.getElementById('hapus-penghuni-label').textContent = nama; openModal('modal-hapus-penghuni'); }
+    function confirmHapusPenghuni() {
+      if (!penghuniToDelete) return;
+      showLoading(true);
+      callServer('hapusPenghuni', [penghuniToDelete], res => {
+        showLoading(false); closeModal('modal-hapus-penghuni');
+        if (res?.success) { showToast(res.message); loadAdminData(); } else showToast(res?.message || 'Gagal menghapus penghuni.', 'error');
+        penghuniToDelete = null;
+      });
+    }
+
+    function handleTambahTagihan(e) {
+      e.preventDefault();
+      const p = JSON.parse(document.getElementById('add-t-penghuni').value);
+      const rincian = {
+        sewa: Number(document.getElementById('add-t-sewa')?.value || 0),
+        laundry: Number(document.getElementById('add-t-laundry')?.value || 0),
+        air: Number(document.getElementById('add-t-air')?.value || 0),
+        perbaikan: Number(document.getElementById('add-t-perbaikan')?.value || 0),
+        lainnya: Number(document.getElementById('add-t-lainnya')?.value || 0)
+      };
+      const data = { username: p.username, nama: p.nama, noKamar: p.noKamar, bulan: document.getElementById('add-t-bulan').value, nominal: Number(document.getElementById('add-t-nominal').value || 0), rincian };
+      showLoading(true);
+      callServer('tambahTagihan', [data], res => {
+        showLoading(false);
+        if (res.success) { closeModal('modal-tambah-tagihan'); showToast(res.message); loadAdminData(); }
+        else showToast(res.message, 'error');
+      });
+    }
+
+    function hitungTotalTagihan() {
+      const total = ['add-t-sewa','add-t-laundry','add-t-air','add-t-perbaikan','add-t-lainnya'].reduce((s, id) => s + Number(document.getElementById(id)?.value || 0), 0);
+      const el = document.getElementById('add-t-nominal'); if (el) el.value = total;
+    }
+    function syncNominalTagihan() {
+      const sel = document.getElementById('add-t-penghuni');
+      if (!sel || !sel.value) return;
+      try { const p = JSON.parse(sel.value); if (p && Number(p.harga) > 0) document.getElementById('add-t-sewa').value = Number(p.harga); hitungTotalTagihan(); } catch (err) {}
+    }
+
+    function openModalEditTagihan(t) {
+      if (!t) return;
+      document.getElementById('edit-t-id').value = t['ID Tagihan'] || '';
+      document.getElementById('edit-t-nama-kamar').textContent = `${t['Nama Penghuni'] || '-'} (${t['No Kamar'] || '-'})`;
+      document.getElementById('edit-t-bulan').value = t['Bulan/Tahun'] || '';
+      document.getElementById('edit-t-status').value = t['Status'] || 'Belum Lunas';
+      const r = t.Rincian;
+      document.getElementById('edit-t-sewa').value = r ? Number(r.sewa || 0) : Number(t['Nominal'] || 0);
+      document.getElementById('edit-t-laundry').value = r ? Number(r.laundry || 0) : 0;
+      document.getElementById('edit-t-air').value = r ? Number(r.air || 0) : 0;
+      document.getElementById('edit-t-perbaikan').value = r ? Number(r.perbaikan || 0) : 0;
+      document.getElementById('edit-t-lainnya').value = r ? Number(r.lainnya || 0) : 0;
+      hitungTotalEditTagihan();
+      openModal('modal-edit-tagihan');
+    }
+    function hitungTotalEditTagihan() {
+      const total = ['edit-t-sewa','edit-t-laundry','edit-t-air','edit-t-perbaikan','edit-t-lainnya'].reduce((s, id) => s + Number(document.getElementById(id)?.value || 0), 0);
+      const el = document.getElementById('edit-t-nominal'); if (el) el.value = total;
+    }
+    function handleEditTagihan(e) {
+      e.preventDefault();
+      const rincian = {
+        sewa: Number(document.getElementById('edit-t-sewa')?.value || 0),
+        laundry: Number(document.getElementById('edit-t-laundry')?.value || 0),
+        air: Number(document.getElementById('edit-t-air')?.value || 0),
+        perbaikan: Number(document.getElementById('edit-t-perbaikan')?.value || 0),
+        lainnya: Number(document.getElementById('edit-t-lainnya')?.value || 0)
+      };
+      const data = { idTagihan: document.getElementById('edit-t-id').value, bulan: document.getElementById('edit-t-bulan').value.trim(), status: document.getElementById('edit-t-status').value, nominal: Number(document.getElementById('edit-t-nominal').value || 0), rincian };
+      showLoading(true);
+      callServer('editTagihan', [data], res => {
+        showLoading(false);
+        if (res?.success) { closeModal('modal-edit-tagihan'); showToast(res.message); loadAdminData(); }
+        else showToast(res?.message || 'Gagal memperbarui tagihan.', 'error');
+      });
+    }
+
+    function openModalHapusTagihan(idTagihan, label) { tagihanToDelete = idTagihan; document.getElementById('hapus-tagihan-label').textContent = label || idTagihan; openModal('modal-hapus-tagihan'); }
+    function confirmHapusTagihan() {
+      if (!tagihanToDelete) return;
+      showLoading(true);
+      callServer('hapusTagihan', [tagihanToDelete], res => {
+        showLoading(false); closeModal('modal-hapus-tagihan');
+        if (res?.success) { showToast(res.message); loadAdminData(); } else showToast(res?.message || 'Gagal menghapus tagihan.', 'error');
+        tagihanToDelete = null;
+      });
+    }
+
+    function ubahStatusPengaduan(id, status) {
+      showLoading(true);
+      callServer('updateStatusPengaduan', [id, status], res => {
+        showLoading(false);
+        if (res.success) { showToast(res.message); loadAdminData(); } else showToast(res.message, 'error');
+      });
+    }
+    function setTagihanLunas(idTagihan) {
+      showLoading(true);
+      callServer('konfirmasiTagihanLunas', [idTagihan], res => {
+        showLoading(false);
+        if (res?.success) { showToast(res.message || 'Tagihan ditandai Lunas!'); loadAdminData(); } else showToast(res?.message || 'Gagal mengonfirmasi tagihan.', 'error');
+      });
+    }
+
+    function switchPenghuniTab(tabName) {
+      document.querySelectorAll('.penghuni-tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.penghuni-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-[#0f2d5e]', 'text-amber-100', 'border-amber-400/50');
+        btn.classList.add('bg-[#fffdf7]', 'text-[#0f2d5e]', 'border', 'border-amber-200/80');
+      });
+      const content = document.getElementById('penghuni-tab-' + tabName);
+      const activeBtn = document.getElementById('p-tab-btn-' + tabName);
+      if (content) content.classList.remove('hidden');
+      if (activeBtn) {
+        activeBtn.classList.add('bg-[#0f2d5e]', 'text-amber-100', 'border-amber-400/50');
+        activeBtn.classList.remove('bg-[#fffdf7]', 'text-[#0f2d5e]', 'border', 'border-amber-200/80');
+      }
+    }
+
+    function loadPenghuniData() {
+      const namaPenghuniEl = document.getElementById('p-nama-penghuni');
+      if (namaPenghuniEl && currentUser) namaPenghuniEl.textContent = currentUser.nama || currentUser.username || '-';
+      loadProfilPenghuni();
+      showLoading(true);
+      callServer('getPenghuniDashboardData', [currentUser.username, currentUser.kamar], res => {
+        showLoading(false);
+        if (!res.success) return showToast(res.message, 'error');
+        if (res.infoKamar) {
+          document.getElementById('p-kamar-no').textContent = `Kamar ${res.infoKamar['No Kamar']} (${res.infoKamar['Tipe']})`;
+          document.getElementById('p-kamar-fasilitas').textContent = res.infoKamar['Fasilitas'];
+          document.getElementById('p-kamar-harga').textContent = formatRp(res.infoKamar['Harga Per Bulan']);
+        }
+        renderInfoAndTataTertib();
+        const tagihanBelum = (res.tagihan || []).filter(t => t['Status'] !== 'Lunas').length;
+        const statTagihanEl = document.getElementById('p-stat-tagihan');
+        if (statTagihanEl) {
+          statTagihanEl.textContent = tagihanBelum > 0 ? `${tagihanBelum} Belum Lunas` : 'Lunas Semua';
+          statTagihanEl.className = tagihanBelum > 0 ? 'text-xl font-bold text-amber-600' : 'text-xl font-bold text-emerald-600';
+        }
+        const laporanAktif = (res.pengaduan || []).filter(pg => pg['Status'] !== 'Selesai').length;
+        document.getElementById('p-stat-laporan').textContent = laporanAktif > 0 ? `${laporanAktif} Aktif` : 'Tidak Ada';
+        document.getElementById('p-stat-tgl-masuk').textContent = formatTanggalDDMMYY(currentUser.tglMasuk || '-');
+
+        const listTagihan = document.getElementById('list-penghuni-tagihan');
+        listTagihan.innerHTML = res.tagihan.length ? '' : '<p class="p-5 text-sm text-slate-400 text-center">Belum ada tagihan.</p>';
+        res.tagihan.forEach(t => {
+          const isLunas = t['Status'] === 'Lunas';
+          const isVerif = t['Status'] === 'Menunggu Verifikasi';
+          const badgeClass = isLunas ? 'bg-emerald-100 text-emerald-700' : (isVerif ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700');
+          const tJson = JSON.stringify(t).replace(/"/g, '&quot;');
+          listTagihan.innerHTML += `
+            <div class="p-4 flex justify-between items-center gap-3 hover:bg-slate-50">
+              <div>
+                <p class="font-bold text-slate-800">${t['Bulan/Tahun']}</p>
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                  <button onclick="openModalInvoice(${tJson})" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-semibold transition"><i class="fa-solid fa-file-invoice mr-1"></i> ${isLunas ? 'Kwitansi' : 'Invoice'}</button>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="font-bold text-[#0f2d5e]">${formatRp(t['Nominal'])}</p>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badgeClass}">${t['Status']}</span>
+              </div>
+            </div>`;
+        });
+
+        const listPengaduan = document.getElementById('list-penghuni-pengaduan');
+        listPengaduan.innerHTML = res.pengaduan.length ? '' : '<p class="text-xs text-slate-400 text-center py-2">Belum ada riwayat laporan.</p>';
+        res.pengaduan.forEach(pg => {
+          const st = pg['Status'] || 'Menunggu';
+          const badgeClass = st === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
+          listPengaduan.innerHTML += `
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100 flex justify-between items-start gap-2">
+              <div><p class="text-sm text-slate-800">${pg['Keluhan / Laporan']}</p><p class="text-[10px] text-slate-400 mt-1">Lapor: ${formatTanggalDDMMYY(pg['Tanggal'])}</p></div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ${badgeClass}">${st}</span>
+            </div>`;
+        });
+      });
+    }
+
+    function formatDurasiPengaduan(pg) { return ''; }
+
+    function handleKirimPengaduan(e) {
+      e.preventDefault();
+      const input = document.getElementById('input-keluhan');
+      const keluhan = input ? input.value.trim() : '';
+      if (!keluhan) return showToast('Tuliskan keluhan terlebih dahulu!', 'error');
+      showLoading(true);
+      callServer('kirimPengaduan', [{ username: currentUser.username, nama: currentUser.nama, noKamar: currentUser.kamar, keluhan }], res => {
+        showLoading(false);
+        if (res?.success) { input.value = ''; showToast(res.message); loadPenghuniData(); }
+        else showToast(res?.message || 'Gagal mengirim laporan.', 'error');
+      });
+    }
+
+    function salinTeks(teks, label = 'Teks') {
+      const temp = document.createElement('textarea');
+      temp.value = teks;
+      temp.style.position = 'absolute'; temp.style.left = '-9999px';
+      document.body.appendChild(temp); temp.select();
+      try { document.execCommand('copy'); showToast(`${label} ${teks} berhasil disalin!`); }
+      catch (err) { showToast(`Gagal menyalin ${label.toLowerCase()}.`, 'error'); }
+      document.body.removeChild(temp);
+    }
+
+    function openModalRincianTagihan(t) {
+      if (!t) return;
+      document.getElementById('rt-nama').textContent = t['Nama Penghuni'] || '-';
+      document.getElementById('rt-kamar-bulan').textContent = `Kamar ${t['No Kamar'] || '-'} • ${t['Bulan/Tahun'] || '-'}`;
+      document.getElementById('rt-status').textContent = t['Status'] || '-';
+      const r = t.Rincian;
+      const sewaVal = r ? Number(r.sewa || 0) : Number(t['Nominal'] || 0);
+      let rowsHtml = `<div class="flex justify-between"><span class="text-slate-600">Sewa Kamar</span><span class="font-semibold text-slate-800">${formatRp(sewaVal)}</span></div>`;
+      if (r) {
+        if (Number(r.laundry) > 0) rowsHtml += `<div class="flex justify-between"><span class="text-slate-600">Biaya Laundry</span><span class="font-semibold text-slate-800">${formatRp(r.laundry)}</span></div>`;
+        if (Number(r.air) > 0) rowsHtml += `<div class="flex justify-between"><span class="text-slate-600">Utilitas Air</span><span class="font-semibold text-slate-800">${formatRp(r.air)}</span></div>`;
+        if (Number(r.perbaikan) > 0) rowsHtml += `<div class="flex justify-between"><span class="text-slate-600">Biaya Perbaikan</span><span class="font-semibold text-slate-800">${formatRp(r.perbaikan)}</span></div>`;
+        if (Number(r.lainnya) > 0) rowsHtml += `<div class="flex justify-between"><span class="text-slate-600">Biaya Lainnya</span><span class="font-semibold text-slate-800">${formatRp(r.lainnya)}</span></div>`;
+      }
+      document.getElementById('rt-items').innerHTML = rowsHtml;
+      document.getElementById('rt-total').textContent = formatRp(t['Nominal']);
+      openModal('modal-rincian-tagihan');
+    }
+
+    function openModalInvoice(t) {
+      const isLunas = t['Status'] === 'Lunas';
+      document.getElementById('modal-inv-title').innerHTML = isLunas
+        ? '<i class="fa-solid fa-receipt text-emerald-600 mr-2"></i>Kwitansi Pembayaran'
+        : '<i class="fa-solid fa-file-invoice text-indigo-600 mr-2"></i>Invoice Pembayaran';
+      document.getElementById('inv-id').textContent = (isLunas ? 'KWT-' : 'INV-') + t['ID Tagihan'];
+      document.getElementById('inv-status-badge').textContent = (t['Status'] || 'Belum Lunas').toUpperCase();
+      document.getElementById('inv-tgl').textContent = isLunas ? ('Lunas tgl: ' + formatTanggalDDMMYY(t['Tanggal Bayar'] || '-')) : 'Belum dibayar';
+      document.getElementById('inv-nama').textContent = t['Nama Penghuni'] || '-';
+      document.getElementById('inv-kamar').textContent = t['No Kamar'] || '-';
+      document.getElementById('inv-bulan').textContent = t['Bulan/Tahun'] || '-';
+      const r = t.Rincian;
+      document.getElementById('inv-nominal').textContent = formatRp(r ? Number(r.sewa || 0) : Number(t['Nominal'] || 0));
+      document.getElementById('inv-total').textContent = formatRp(t['Nominal']);
+      openModal('modal-invoice');
+    }
+
+    function cetakInvoice() {
+      const printArea = document.getElementById('invoice-print-area');
+      if (!printArea) return showToast('Area invoice tidak ditemukan.', 'error');
+      const invId = (document.getElementById('inv-id')?.textContent || 'Invoice').trim();
+      const htmlContent = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${escapeHtml(invId)}</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="bg-slate-100 p-4"><div class="max-w-lg mx-auto bg-white p-6 rounded-2xl shadow">${printArea.innerHTML}</div><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),400));<\/script></body></html>`;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const win = window.open(url, '_blank');
+      if (win) setTimeout(() => URL.revokeObjectURL(url), 60000);
+      else { URL.revokeObjectURL(url); showToast('Popup diblokir browser. Izinkan popup atau gunakan Unduh.', 'error'); }
+    }
+
+    function downloadInvoice() {
+      const printArea = document.getElementById('invoice-print-area');
+      if (!printArea) return showToast('Area invoice tidak ditemukan.', 'error');
+      const invId = (document.getElementById('inv-id')?.textContent || 'INV-GEU').trim();
+      const htmlDoc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${escapeHtml(invId)}</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="bg-slate-100 p-6"><div class="max-w-lg mx-auto bg-white rounded-2xl shadow-lg p-6">${printArea.innerHTML}</div></body></html>`;
+      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `${invId}.html`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`File ${invId}.html berhasil diunduh!`);
+    }
+
+    let profilKtpBase64 = '';
+    let profilKendBase64 = '';
+
+    function toggleKendaraanCheckbox(cb) {
+      const cbMotor = document.getElementById('prof-kend-motor');
+      const cbMobil = document.getElementById('prof-kend-mobil');
+      const cbTidak = document.getElementById('prof-kend-tidak');
+      const detail = document.getElementById('prof-kendaraan-detail');
+      if (cb && cb.id === 'prof-kend-tidak' && cb.checked) { cbMotor.checked = false; cbMobil.checked = false; }
+      else if (cb && cb.checked) { cbTidak.checked = false; }
+      if (detail) detail.classList.toggle('hidden', !!(cbTidak && cbTidak.checked));
+    }
+
+    function previewProfilImage(e, type) {
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        if (type === 'ktp') { profilKtpBase64 = evt.target.result; document.getElementById('prof-ktp-preview').src = profilKtpBase64; document.getElementById('prof-ktp-preview-box').classList.remove('hidden'); }
+        else { profilKendBase64 = evt.target.result; document.getElementById('prof-kend-preview').src = profilKendBase64; document.getElementById('prof-kend-preview-box').classList.remove('hidden'); }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadProfilPenghuni() {
+      if (!currentUser) return;
+      let d = {};
+      try { d = JSON.parse(localStorage.getItem('geu_profil_' + currentUser.username) || '{}') || {}; } catch (e) {}
+      document.getElementById('prof-nama').value = d.nama || currentUser.nama || '';
+      document.getElementById('prof-nik').value = d.nik || '';
+      document.getElementById('prof-hp').value = d.noHp || currentUser.noHp || '';
+      document.getElementById('prof-email').value = d.email || '';
+      document.getElementById('p-card-nama').textContent = d.nama || currentUser.nama || '-';
+      document.getElementById('p-card-nik').textContent = d.nik || '-';
+      document.getElementById('p-card-hp').textContent = d.noHp || currentUser.noHp || '-';
+      document.getElementById('p-card-email').textContent = d.email || '-';
+    }
+
+    function handleSimpanProfil(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const jenisKendaraan = [];
+      if (document.getElementById('prof-kend-motor').checked) jenisKendaraan.push('Motor');
+      if (document.getElementById('prof-kend-mobil').checked) jenisKendaraan.push('Mobil');
+      if (document.getElementById('prof-kend-tidak').checked) jenisKendaraan.push('Tidak Ada');
+      if (!profilKtpBase64) return showToast('Foto KTP wajib diunggah!', 'error');
+      if (jenisKendaraan.length === 0) return showToast('Pilih minimal satu jenis kendaraan!', 'error');
+
+      const data = {
+        username: currentUser.username,
+        nama: document.getElementById('prof-nama').value.trim(),
+        nik: document.getElementById('prof-nik').value.trim(),
+        tempatLahir: document.getElementById('prof-tempat-lahir').value.trim(),
+        tglLahir: document.getElementById('prof-tgl-lahir').value,
+        pekerjaan: document.getElementById('prof-pekerjaan').value.trim(),
+        noHp: document.getElementById('prof-hp').value.trim(),
+        email: document.getElementById('prof-email').value.trim(),
+        alamat: document.getElementById('prof-alamat').value.trim(),
+        daruratNama: document.getElementById('prof-darurat-nama').value.trim(),
+        daruratHubungan: document.getElementById('prof-darurat-hubungan').value.trim(),
+        daruratHp: document.getElementById('prof-darurat-hp').value.trim(),
+        jenisKendaraan,
+        kendMerek: document.getElementById('prof-kend-merek').value.trim(),
+        kendNopol: document.getElementById('prof-kend-nopol').value.trim().toUpperCase(),
+        fotoKtp: profilKtpBase64,
+        fotoKendaraan: profilKendBase64
+      };
+
+      try { localStorage.setItem('geu_profil_' + currentUser.username, JSON.stringify(data)); } catch (err) {}
+      showLoading(true);
+      callServer('simpanProfilPenghuni', [data], res => {
+        showLoading(false);
+        showToast((res && res.message) || 'Data berhasil disimpan!');
+        switchPenghuniTab('dashboard');
+      }, err => {
+        showLoading(false);
+        showToast('Profil tersimpan lokal. Gagal sinkron server: ' + err.message, 'error');
+      });
+    }
+  </script>
+</body>
+</html>
