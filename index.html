@@ -1130,6 +1130,45 @@
     };
 
     const STORAGE_INFO_KEY = 'geu_info_tata_tertib_v1';
+    const STORAGE_SESSION_KEY = 'geu_session_user_v1';
+
+    function showAppForUser(user) {
+      currentUser = user;
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      document.getElementById('nav-user-name').textContent = currentUser.nama;
+      const badge = document.getElementById('user-role-badge');
+
+      if (currentUser.role === 'pemilik') {
+        badge.textContent = 'Pemilik / Admin';
+        badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700';
+        document.getElementById('nav-user-sub').textContent = 'Administrator';
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        document.getElementById('penghuni-dashboard').classList.add('hidden');
+        loadAdminData();
+      } else {
+        badge.textContent = 'Penghuni';
+        badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
+        document.getElementById('nav-user-sub').textContent = 'Kamar ' + (currentUser.kamar || '-');
+        document.getElementById('penghuni-dashboard').classList.remove('hidden');
+        document.getElementById('admin-dashboard').classList.add('hidden');
+        switchPenghuniTab('dashboard');
+        loadPenghuniData();
+      }
+    }
+
+    function restoreSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SESSION_KEY);
+        if (!raw) return;
+        const savedUser = JSON.parse(raw);
+        if (savedUser && savedUser.username && savedUser.role) {
+          showAppForUser(savedUser);
+        }
+      } catch (e) {
+        localStorage.removeItem(STORAGE_SESSION_KEY);
+      }
+    }
 
     function loadInfoTataTertibStore() {
       try {
@@ -1317,28 +1356,8 @@
           showToast(msg, 'error');
           return;
         }
-        currentUser = res.user;
-        document.getElementById('login-view').classList.add('hidden');
-        document.getElementById('app-view').classList.remove('hidden');
-        document.getElementById('nav-user-name').textContent = currentUser.nama;
-        const badge = document.getElementById('user-role-badge');
-
-        if (currentUser.role === 'pemilik') {
-          badge.textContent = 'Pemilik / Admin';
-          badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700';
-          document.getElementById('nav-user-sub').textContent = 'Administrator';
-          document.getElementById('admin-dashboard').classList.remove('hidden');
-          document.getElementById('penghuni-dashboard').classList.add('hidden');
-          loadAdminData();
-        } else {
-          badge.textContent = 'Penghuni';
-          badge.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
-          document.getElementById('nav-user-sub').textContent = 'Kamar ' + (currentUser.kamar || '-');
-          document.getElementById('penghuni-dashboard').classList.remove('hidden');
-          document.getElementById('admin-dashboard').classList.add('hidden');
-          switchPenghuniTab('dashboard');
-          loadPenghuniData();
-        }
+        try { localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(res.user)); } catch (e) {}
+        showAppForUser(res.user);
       }, err => {
         showLoading(false);
         const msg = 'Error: ' + (err && err.message ? err.message : err);
@@ -1353,6 +1372,7 @@
       currentUser = null;
       adminDataCache = null;
       selectedKosFilter = null;
+      try { localStorage.removeItem(STORAGE_SESSION_KEY); } catch (e) {}
       document.getElementById('login-form').reset();
       hideLoginError();
       document.getElementById('app-view').classList.add('hidden');
@@ -2129,6 +2149,9 @@
         showToast('Profil tersimpan lokal. Gagal sinkron server: ' + err.message, 'error');
       });
     }
+
+    // Pulihkan sesi login otomatis saat halaman dimuat / di-refresh
+    window.addEventListener('DOMContentLoaded', restoreSession);
   </script>
 </body>
 </html>
