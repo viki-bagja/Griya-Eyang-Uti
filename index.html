@@ -1392,6 +1392,607 @@
     const openModal = (id) => { const el = document.getElementById(id); if (el) { el.classList.remove('hidden'); el.classList.add('flex'); } };
     const closeModal = (id) => { const el = document.getElementById(id); if (el) { el.classList.add('hidden'); el.classList.remove('flex'); } };
 
+    // =========================================================================
+    // NAVIGASI TAB PENGHUNI
+    // =========================================================================
+    function switchPenghuniTab(tabName) {
+      document.querySelectorAll('.penghuni-tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.penghuni-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-[#0f2d5e]', 'text-amber-100', 'border-amber-400/50');
+        btn.classList.add('bg-[#fffdf7]', 'text-[#0f2d5e]', 'border-amber-200/80');
+      });
+      const content = document.getElementById('penghuni-tab-' + tabName);
+      const activeBtn = document.getElementById('p-tab-btn-' + tabName);
+      if (content) content.classList.remove('hidden');
+      if (activeBtn) {
+        activeBtn.classList.add('bg-[#0f2d5e]', 'text-amber-100', 'border-amber-400/50');
+        activeBtn.classList.remove('bg-[#fffdf7]', 'text-[#0f2d5e]', 'border-amber-200/80');
+      }
+    }
+
+    // =========================================================================
+    // DASHBOARD ADMIN & CRUD
+    // =========================================================================
+    function loadAdminData() {
+      showLoading(true);
+      callServer('getAdminDashboardData', [], res => {
+        showLoading(false);
+        if (!res || !res.success) return showToast((res && res.message) || 'Gagal memuat data admin.', 'error');
+        adminDataCache = res;
+
+        const stats = res.stats || {};
+        document.getElementById('stat-total-kamar').textContent = stats.totalKamar || 0;
+        document.getElementById('stat-kamar-info').textContent = `${stats.kamarTerisi || 0} terisi • ${stats.kamarKosong || 0} kosong`;
+        document.getElementById('stat-total-penghuni').textContent = stats.totalPenghuni || 0;
+        document.getElementById('stat-pendapatan').textContent = formatRp(stats.totalPendapatan || 0);
+        document.getElementById('stat-belum-lunas').textContent = stats.tagihanBelumLunas || 0;
+
+        const pengaduanList = res.pengaduan || [];
+        const pSelesai = pengaduanList.filter(p => p['Status'] === 'Selesai').length;
+        const pBelum = pengaduanList.length - pSelesai;
+        document.getElementById('stat-total-pengaduan').textContent = pengaduanList.length;
+        document.getElementById('stat-pengaduan-info').textContent = `${pBelum} belum selesai • ${pSelesai} selesai`;
+
+        renderAdminKos();
+        populateKosDropdowns();
+        renderAdminKamar();
+        renderAdminPenghuni();
+        populatePenghuniDropdownTagihan();
+        populateFilterTagihanTahun();
+        renderAdminTagihan();
+        renderAdminPengaduan();
+      }, err => {
+        showLoading(false);
+        showToast('Gagal memuat data admin: ' + (err && err.message ? err.message : err), 'error');
+      });
+    }
+
+    function renderAdminKos() {
+      const grid = document.getElementById('grid-admin-kos');
+      if (!grid || !adminDataCache) return;
+      const list = adminDataCache.kos || [];
+      if (!list.length) {
+        grid.innerHTML = '<p class="col-span-full text-center text-sm text-slate-400 py-6">Belum ada cabang kos terdaftar.</p>';
+        return;
+      }
+      grid.innerHTML = list.map(k => {
+        const idKos = k['ID Kos'] || '';
+        const jumlahKamar = (adminDataCache.kamar || []).filter(km => String(km['ID Kos'] || '') === String(idKos)).length;
+        return `
+          <div class="bg-[#fbf7ee] border border-amber-200/80 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:shadow-md transition">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="font-bold text-[#0f2d5e]">${escapeHtml(k['Nama Kos'] || '-')}</h4>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">${escapeHtml(k['Tipe'] || 'Campur')}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-location-dot mr-1 text-amber-600"></i>${escapeHtml(k['Alamat'] || '-')}</p>
+              <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-phone mr-1 text-emerald-600"></i>${escapeHtml(k['Kontak'] || '-')}</p>
+              <p class="text-xs font-semibold text-[#0f2d5e] mt-2">${jumlahKamar} kamar terdaftar</p>
+            </div>
+            <button type="button" onclick="lihatKamarKos('${escapeHtml(idKos)}')"
+              class="w-full py-2 bg-[#0f2d5e] hover:bg-[#091b3a] text-amber-100 rounded-xl text-xs font-semibold transition">
+              Lihat Kamar <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function populateKosDropdowns() {
+      if (!adminDataCache) return;
+      const list = adminDataCache.kos || [];
+      const filterEl = document.getElementById('filter-kamar-kos');
+      const modalEl = document.getElementById('kamar-id-kos');
+      if (filterEl) {
+        filterEl.innerHTML = '<option value="">Semua Properti</option>' + list.map(k => `<option value="${escapeHtml(k['ID Kos'])}">${escapeHtml(k['Nama Kos'])}</option>`).join('');
+        filterEl.value = selectedKosFilter || '';
+      }
+      if (modalEl) {
+        modalEl.innerHTML = '<option value="">- Pilih Cabang Kos -</option>' + list.map(k => `<option value="${escapeHtml(k['ID Kos'])}">${escapeHtml(k['Nama Kos'])}</option>`).join('');
+      }
+    }
+
+    function lihatKamarKos(idKos) {
+      selectedKosFilter = idKos || '';
+      const filterEl = document.getElementById('filter-kamar-kos');
+      if (filterEl) filterEl.value = selectedKosFilter;
+      switchAdminTab('kamar');
+      renderAdminKamar();
+    }
+
+    function resetFilterKos() {
+      selectedKosFilter = null;
+      const filterEl = document.getElementById('filter-kamar-kos');
+      if (filterEl) filterEl.value = '';
+      renderAdminKamar();
+    }
+
+    function handleFilterKamarKosChange() {
+      const filterEl = document.getElementById('filter-kamar-kos');
+      selectedKosFilter = filterEl ? filterEl.value : '';
+      renderAdminKamar();
+    }
+
+    function handleTambahKos(e) {
+      e.preventDefault();
+      const payload = {
+        namaKos: document.getElementById('add-k-nama').value.trim(),
+        alamat: document.getElementById('add-k-alamat').value.trim(),
+        tipe: document.getElementById('add-k-tipe').value,
+        jumlahKamar: document.getElementById('add-k-jumlah').value,
+        kontak: document.getElementById('add-k-kontak').value.trim()
+      };
+      showLoading(true);
+      callServer('tambahKos', [payload], res => {
+        showLoading(false);
+        if (res && res.success) {
+          closeModal('modal-tambah-kos');
+          e.target.reset();
+          showToast(res.message || 'Cabang kos ditambahkan!');
+          loadAdminData();
+        } else showToast((res && res.message) || 'Gagal menambah kos.', 'error');
+      });
+    }
+
+    function renderAdminKamar() {
+      const tbody = document.getElementById('table-admin-kamar');
+      if (!tbody || !adminDataCache) return;
+      const btnBack = document.getElementById('btn-back-to-kos');
+      const titleEl = document.getElementById('title-daftar-kamar');
+      let list = adminDataCache.kamar || [];
+      if (selectedKosFilter) {
+        list = list.filter(k => String(k['ID Kos'] || '') === String(selectedKosFilter));
+        const kosObj = (adminDataCache.kos || []).find(x => String(x['ID Kos']) === String(selectedKosFilter));
+        if (titleEl) titleEl.textContent = kosObj ? `Daftar Kamar - ${kosObj['Nama Kos']}` : 'Daftar Kamar Kos';
+        if (btnBack) btnBack.classList.remove('hidden');
+      } else {
+        if (titleEl) titleEl.textContent = 'Daftar Kamar Kos';
+        if (btnBack) btnBack.classList.add('hidden');
+      }
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="px-5 py-6 text-center text-slate-400 text-xs">Belum ada data kamar.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(k => {
+        const kosObj = (adminDataCache.kos || []).find(x => String(x['ID Kos']) === String(k['ID Kos']));
+        const namaKos = kosObj ? kosObj['Nama Kos'] : (k['ID Kos'] || '-');
+        const isTerisi = k['Status'] === 'Terisi';
+        const badge = isTerisi ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600';
+        const kJson = JSON.stringify(k).replace(/"/g, '&quot;');
+        return `
+          <tr class="hover:bg-[#fbf7ee]/60">
+            <td class="px-5 py-3 font-bold text-[#0f2d5e]">${escapeHtml(k['No Kamar'] || '-')}</td>
+            <td class="px-5 py-3 text-xs text-slate-600">${escapeHtml(namaKos)}</td>
+            <td class="px-5 py-3 text-xs">${escapeHtml(k['Tipe'] || '-')}</td>
+            <td class="px-5 py-3 text-xs font-semibold tabular-nums">${formatRp(k['Harga Per Bulan'])}</td>
+            <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badge}">${escapeHtml(k['Status'] || 'Kosong')}</span></td>
+            <td class="px-5 py-3 text-xs">${escapeHtml(k['Nama Penghuni'] || '-')}</td>
+            <td class="px-5 py-3 text-xs text-slate-500 max-w-[180px] truncate" title="${escapeHtml(k['Fasilitas'] || '')}">${escapeHtml(k['Fasilitas'] || '-')}</td>
+            <td class="px-5 py-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="openModalEditKamar(${kJson})" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg text-xs" title="Edit"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="openModalHapusKamar('${escapeHtml(k['No Kamar'])}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function openModalTambahKamar() {
+      document.getElementById('modal-kamar-title').textContent = 'Tambah Kamar Baru';
+      document.getElementById('kamar-mode').value = 'add';
+      document.getElementById('kamar-old-no').value = '';
+      document.getElementById('form-kamar').reset();
+      document.getElementById('kamar-error-alert').classList.add('hidden');
+      if (selectedKosFilter) document.getElementById('kamar-id-kos').value = selectedKosFilter;
+      openModal('modal-kamar');
+    }
+
+    function openModalEditKamar(k) {
+      document.getElementById('modal-kamar-title').textContent = 'Edit Data Kamar';
+      document.getElementById('kamar-mode').value = 'edit';
+      document.getElementById('kamar-old-no').value = k['No Kamar'] || '';
+      document.getElementById('kamar-id-kos').value = k['ID Kos'] || '';
+      document.getElementById('kamar-no').value = k['No Kamar'] || '';
+      document.getElementById('kamar-tipe').value = k['Tipe'] || 'Reguler';
+      document.getElementById('kamar-harga').value = k['Harga Per Bulan'] || 0;
+      document.getElementById('kamar-status').value = k['Status'] || 'Kosong';
+      document.getElementById('kamar-fasilitas').value = k['Fasilitas'] || '';
+      document.getElementById('kamar-error-alert').classList.add('hidden');
+      openModal('modal-kamar');
+    }
+
+    function handleSimpanKamar(e) {
+      e.preventDefault();
+      const mode = document.getElementById('kamar-mode').value;
+      const payload = {
+        oldNoKamar: document.getElementById('kamar-old-no').value,
+        idKos: document.getElementById('kamar-id-kos').value,
+        noKamar: document.getElementById('kamar-no').value.trim(),
+        tipe: document.getElementById('kamar-tipe').value,
+        harga: document.getElementById('kamar-harga').value,
+        status: document.getElementById('kamar-status').value,
+        fasilitas: document.getElementById('kamar-fasilitas').value.trim()
+      };
+      showLoading(true);
+      callServer(mode === 'edit' ? 'editKamar' : 'tambahKamar', [payload], res => {
+        showLoading(false);
+        if (res && res.success) {
+          closeModal('modal-kamar');
+          showToast(res.message || 'Data kamar disimpan!');
+          loadAdminData();
+        } else {
+          document.getElementById('kamar-error-text').textContent = (res && res.message) || 'Gagal menyimpan kamar.';
+          document.getElementById('kamar-error-alert').classList.remove('hidden');
+        }
+      });
+    }
+
+    function openModalHapusKamar(noKamar) {
+      kamarToDelete = noKamar;
+      document.getElementById('hapus-kamar-label').textContent = noKamar;
+      openModal('modal-hapus-kamar');
+    }
+
+    function confirmHapusKamar() {
+      if (!kamarToDelete) return;
+      showLoading(true);
+      callServer('hapusKamar', [kamarToDelete], res => {
+        showLoading(false);
+        closeModal('modal-hapus-kamar');
+        if (res && res.success) { showToast(res.message || 'Kamar dihapus!'); loadAdminData(); }
+        else showToast((res && res.message) || 'Gagal menghapus kamar.', 'error');
+        kamarToDelete = null;
+      });
+    }
+
+    function populateKamarOptionsForPenghuni(selectId, currentKamar = '') {
+      const sel = document.getElementById(selectId);
+      if (!sel || !adminDataCache) return;
+      const kamars = (adminDataCache.kamar || []).filter(k => k['Status'] === 'Kosong' || k['No Kamar'] === currentKamar);
+      sel.innerHTML = kamars.map(k => `<option value="${escapeHtml(k['No Kamar'])}">${escapeHtml(k['No Kamar'])} - ${escapeHtml(k['Tipe'])} (${formatRp(k['Harga Per Bulan'])})</option>`).join('');
+      if (currentKamar) sel.value = currentKamar;
+    }
+
+    function renderAdminPenghuni() {
+      const tbody = document.getElementById('table-admin-penghuni');
+      if (!tbody || !adminDataCache) return;
+      populateKamarOptionsForPenghuni('add-p-kamar');
+      const list = adminDataCache.penghuni || [];
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-5 py-6 text-center text-slate-400 text-xs">Belum ada data penghuni.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(p => {
+        const pJson = JSON.stringify(p).replace(/"/g, '&quot;');
+        return `
+          <tr class="hover:bg-[#fbf7ee]/60">
+            <td class="px-5 py-3 font-semibold text-[#0f2d5e]">${escapeHtml(p['Nama Lengkap'] || '-')}</td>
+            <td class="px-5 py-3 text-xs text-slate-600">@${escapeHtml(p['Username'] || '-')}</td>
+            <td class="px-5 py-3 text-xs font-bold">${escapeHtml(p['No Kamar'] || '-')}</td>
+            <td class="px-5 py-3 text-xs">${escapeHtml(p['No HP'] || '-')}</td>
+            <td class="px-5 py-3 text-xs text-slate-500">${formatTanggalDDMMYY(p['Tanggal Masuk'])}</td>
+            <td class="px-5 py-3 text-right whitespace-nowrap space-x-1">
+              <button onclick="openModalDetailPenghuni('${escapeHtml(p['Username'])}')" class="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs" title="Detail Profil"><i class="fa-solid fa-id-card"></i></button>
+              <button onclick="openModalEditPenghuni(${pJson})" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg text-xs" title="Edit"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="openModalResetPassword('${escapeHtml(p['ID'])}', '${escapeHtml(p['Nama Lengkap'])}')" class="px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg text-xs" title="Reset Password"><i class="fa-solid fa-key"></i></button>
+              <button onclick="openModalHapusPenghuni('${escapeHtml(p['ID'])}', '${escapeHtml(p['Nama Lengkap'])}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function openModalDetailPenghuni(username) {
+      const pUser = (adminDataCache?.penghuni || []).find(u => String(u['Username']).toLowerCase() === String(username).toLowerCase()) || {};
+      const pProf = (adminDataCache?.profil || []).find(pr => String(pr['Username']).toLowerCase() === String(username).toLowerCase()) || {};
+      document.getElementById('dp-subtitle').textContent = `@${username} • Kamar ${pUser['No Kamar'] || '-'}`;
+      document.getElementById('dp-content').innerHTML = `
+        <div class="grid grid-cols-2 gap-3 text-xs bg-[#fbf7ee] p-3.5 rounded-xl border border-amber-200/70">
+          <div><span class="text-slate-400 block">Nama Lengkap</span><strong class="text-[#0f2d5e]">${escapeHtml(pProf['Nama Lengkap'] || pUser['Nama Lengkap'] || '-')}</strong></div>
+          <div><span class="text-slate-400 block">NIK</span><strong class="text-[#0f2d5e]">${escapeHtml(pProf['NIK'] || '-')}</strong></div>
+          <div><span class="text-slate-400 block">No HP / WA</span><strong class="text-[#0f2d5e]">${escapeHtml(pProf['No HP'] || pUser['No HP'] || '-')}</strong></div>
+          <div><span class="text-slate-400 block">Email</span><strong class="text-[#0f2d5e]">${escapeHtml(pProf['Email'] || '-')}</strong></div>
+          <div class="col-span-2"><span class="text-slate-400 block">Alamat KTP</span><strong class="text-[#0f2d5e]">${escapeHtml(pProf['Alamat KTP'] || '-')}</strong></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-xs bg-white p-3.5 rounded-xl border border-amber-200/70">
+          <div><span class="text-slate-400 block">Kontak Darurat</span><strong class="text-[#0f2d5e]">${escapeHtml(pProf['Nama Kontak Darurat'] || '-')} (${escapeHtml(pProf['Hubungan Darurat'] || '-')})</strong></div>
+          <div><span class="text-slate-400 block">No HP Darurat</span><strong class="text-[#0f2d5e]">${escapeHtml(pProf['No HP Darurat'] || '-')}</strong></div>
+          <div><span class="text-slate-400 block">Kendaraan</span><strong class="text-[#0f2d5e]">${escapeHtml(pProf['Jenis Kendaraan'] || '-')}</strong></div>
+          <div><span class="text-slate-400 block">Merek / No. Polisi</span><strong class="text-[#0f2d5e]">${escapeHtml(pProf['Merek & Warna'] || '-')} • ${escapeHtml(pProf['No Polisi'] || '-')}</strong></div>
+        </div>`;
+      openModal('modal-detail-penghuni');
+    }
+
+    function handleTambahPenghuni(e) {
+      e.preventDefault();
+      const payload = {
+        nama: document.getElementById('add-p-nama').value.trim(),
+        username: document.getElementById('add-p-user').value.trim(),
+        password: document.getElementById('add-p-pass').value.trim(),
+        noKamar: document.getElementById('add-p-kamar').value,
+        noHp: document.getElementById('add-p-hp').value.trim()
+      };
+      showLoading(true);
+      callServer('tambahPenghuni', [payload], res => {
+        showLoading(false);
+        if (res && res.success) {
+          closeModal('modal-tambah-penghuni');
+          e.target.reset();
+          showToast(res.message || 'Penghuni ditambahkan!');
+          loadAdminData();
+        } else showToast((res && res.message) || 'Gagal menambah penghuni.', 'error');
+      });
+    }
+
+    function openModalEditPenghuni(p) {
+      document.getElementById('edit-p-id').value = p['ID'] || '';
+      document.getElementById('edit-p-nama').value = p['Nama Lengkap'] || '';
+      document.getElementById('edit-p-user').value = p['Username'] || '';
+      document.getElementById('edit-p-hp').value = p['No HP'] || '';
+      populateKamarOptionsForPenghuni('edit-p-kamar', p['No Kamar'] || '');
+      openModal('modal-edit-penghuni');
+    }
+
+    function handleEditPenghuni(e) {
+      e.preventDefault();
+      const payload = {
+        id: document.getElementById('edit-p-id').value,
+        nama: document.getElementById('edit-p-nama').value.trim(),
+        username: document.getElementById('edit-p-user').value.trim(),
+        noHp: document.getElementById('edit-p-hp').value.trim(),
+        noKamar: document.getElementById('edit-p-kamar').value
+      };
+      showLoading(true);
+      callServer('editPenghuni', [payload], res => {
+        showLoading(false);
+        if (res && res.success) {
+          closeModal('modal-edit-penghuni');
+          showToast(res.message || 'Data penghuni diperbarui!');
+          loadAdminData();
+        } else showToast((res && res.message) || 'Gagal memperbarui penghuni.', 'error');
+      });
+    }
+
+    function openModalHapusPenghuni(id, nama) {
+      penghuniToDelete = id;
+      document.getElementById('hapus-penghuni-label').textContent = nama;
+      openModal('modal-hapus-penghuni');
+    }
+
+    function confirmHapusPenghuni() {
+      if (!penghuniToDelete) return;
+      showLoading(true);
+      callServer('hapusPenghuni', [penghuniToDelete], res => {
+        showLoading(false);
+        closeModal('modal-hapus-penghuni');
+        if (res && res.success) { showToast(res.message || 'Penghuni dihapus!'); loadAdminData(); }
+        else showToast((res && res.message) || 'Gagal menghapus penghuni.', 'error');
+        penghuniToDelete = null;
+      });
+    }
+
+    function populatePenghuniDropdownTagihan() {
+      const sel = document.getElementById('add-t-penghuni');
+      if (!sel || !adminDataCache) return;
+      const list = adminDataCache.penghuni || [];
+      sel.innerHTML = list.map(p => `<option value="${escapeHtml(p['Username'])}" data-nama="${escapeHtml(p['Nama Lengkap'])}" data-kamar="${escapeHtml(p['No Kamar'])}">${escapeHtml(p['Nama Lengkap'])} (Kamar ${escapeHtml(p['No Kamar'])})</option>`).join('');
+      syncNominalTagihan();
+    }
+
+    function syncNominalTagihan() {
+      const sel = document.getElementById('add-t-penghuni');
+      if (!sel || !adminDataCache) return;
+      const opt = sel.options[sel.selectedIndex];
+      const noKamar = opt ? opt.getAttribute('data-kamar') : '';
+      const kamarObj = (adminDataCache.kamar || []).find(k => k['No Kamar'] === noKamar);
+      document.getElementById('add-t-sewa').value = kamarObj ? Number(kamarObj['Harga Per Bulan'] || 0) : 0;
+      hitungTotalTagihan();
+    }
+
+    function hitungTotalTagihan() {
+      const total = ['add-t-sewa', 'add-t-laundry', 'add-t-air', 'add-t-perbaikan', 'add-t-lainnya']
+        .reduce((s, id) => s + Number(document.getElementById(id)?.value || 0), 0);
+      document.getElementById('add-t-nominal').value = total;
+    }
+
+    function hitungTotalEditTagihan() {
+      const total = ['edit-t-sewa', 'edit-t-laundry', 'edit-t-air', 'edit-t-perbaikan', 'edit-t-lainnya']
+        .reduce((s, id) => s + Number(document.getElementById(id)?.value || 0), 0);
+      document.getElementById('edit-t-nominal').value = total;
+    }
+
+    function populateFilterTagihanTahun() {
+      const sel = document.getElementById('filter-tagihan-tahun');
+      if (!sel || !adminDataCache) return;
+      const years = new Set();
+      (adminDataCache.tagihan || []).forEach(t => {
+        const m = String(t['Bulan/Tahun'] || '').match(/\b(20\d{2})\b/);
+        if (m) years.add(m[1]);
+      });
+      sel.innerHTML = '<option value="">Semua Tahun</option>' + Array.from(years).sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
+    }
+
+    function resetFilterTagihan() {
+      document.getElementById('filter-tagihan-bulan').value = '';
+      document.getElementById('filter-tagihan-tahun').value = '';
+      renderAdminTagihan();
+    }
+
+    function renderAdminTagihan() {
+      const tbody = document.getElementById('table-admin-tagihan');
+      if (!tbody || !adminDataCache) return;
+      const fBulan = (document.getElementById('filter-tagihan-bulan')?.value || '').toLowerCase();
+      const fTahun = (document.getElementById('filter-tagihan-tahun')?.value || '').toLowerCase();
+
+      const list = (adminDataCache.tagihan || []).filter(t => {
+        const bt = String(t['Bulan/Tahun'] || '').toLowerCase();
+        if (fBulan && !bt.includes(fBulan)) return false;
+        if (fTahun && !bt.includes(fTahun)) return false;
+        return true;
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-5 py-6 text-center text-slate-400 text-xs">Belum ada tagihan.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(t => {
+        const isLunas = t['Status'] === 'Lunas';
+        const isVerif = t['Status'] === 'Menunggu Verifikasi';
+        const badge = isLunas ? 'bg-emerald-100 text-emerald-700' : (isVerif ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700');
+        const tJson = JSON.stringify(t).replace(/"/g, '&quot;');
+        return `
+          <tr class="hover:bg-[#fbf7ee]/60">
+            <td class="px-5 py-3 font-semibold text-[#0f2d5e]">${escapeHtml(t['Nama Penghuni'] || '-')}</td>
+            <td class="px-5 py-3 text-xs font-bold">${escapeHtml(t['No Kamar'] || '-')}</td>
+            <td class="px-5 py-3 text-xs">${escapeHtml(t['Bulan/Tahun'] || '-')}</td>
+            <td class="px-5 py-3 text-xs font-bold tabular-nums">${formatRp(t['Nominal'])}</td>
+            <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase whitespace-nowrap ${badge}">${escapeHtml(t['Status'] || '-')}</span></td>
+            <td class="px-5 py-3 text-right whitespace-nowrap space-x-1">
+              ${!isLunas ? `<button onclick="konfirmasiLunas('${escapeHtml(t['ID Tagihan'])}')" class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-xs" title="Tandai Lunas"><i class="fa-solid fa-check"></i></button>` : ''}
+              <button onclick="openModalRincianTagihan(${tJson})" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs" title="Rincian"><i class="fa-solid fa-receipt"></i></button>
+              <button onclick="openModalInvoice(${tJson})" class="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs" title="Invoice/Kwitansi"><i class="fa-solid fa-file-invoice"></i></button>
+              <button onclick="openModalEditTagihan(${tJson})" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg text-xs" title="Edit"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="openModalHapusTagihan('${escapeHtml(t['ID Tagihan'])}', '${escapeHtml(t['Nama Penghuni'])} - ${escapeHtml(t['Bulan/Tahun'])}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function handleTambahTagihan(e) {
+      e.preventDefault();
+      const sel = document.getElementById('add-t-penghuni');
+      const opt = sel.options[sel.selectedIndex];
+      if (!opt) return showToast('Pilih penghuni terlebih dahulu!', 'error');
+      const rincian = {
+        sewa: Number(document.getElementById('add-t-sewa').value || 0),
+        laundry: Number(document.getElementById('add-t-laundry').value || 0),
+        air: Number(document.getElementById('add-t-air').value || 0),
+        perbaikan: Number(document.getElementById('add-t-perbaikan').value || 0),
+        lainnya: Number(document.getElementById('add-t-lainnya').value || 0)
+      };
+      const payload = {
+        username: opt.value,
+        nama: opt.getAttribute('data-nama'),
+        noKamar: opt.getAttribute('data-kamar'),
+        bulan: document.getElementById('add-t-bulan').value.trim(),
+        nominal: Number(document.getElementById('add-t-nominal').value || 0),
+        rincian
+      };
+      showLoading(true);
+      callServer('tambahTagihan', [payload], res => {
+        showLoading(false);
+        if (res && res.success) {
+          closeModal('modal-tambah-tagihan');
+          e.target.reset();
+          showToast(res.message || 'Tagihan dibuat!');
+          loadAdminData();
+        } else showToast((res && res.message) || 'Gagal membuat tagihan.', 'error');
+      });
+    }
+
+    function openModalEditTagihan(t) {
+      document.getElementById('edit-t-id').value = t['ID Tagihan'] || '';
+      document.getElementById('edit-t-nama-kamar').textContent = `${t['Nama Penghuni'] || '-'} (Kamar ${t['No Kamar'] || '-'})`;
+      document.getElementById('edit-t-bulan').value = t['Bulan/Tahun'] || '';
+      document.getElementById('edit-t-status').value = t['Status'] || 'Belum Lunas';
+      const r = t.Rincian || { sewa: t['Nominal'] || 0, laundry: 0, air: 0, perbaikan: 0, lainnya: 0 };
+      document.getElementById('edit-t-sewa').value = Number(r.sewa || 0);
+      document.getElementById('edit-t-laundry').value = Number(r.laundry || 0);
+      document.getElementById('edit-t-air').value = Number(r.air || 0);
+      document.getElementById('edit-t-perbaikan').value = Number(r.perbaikan || 0);
+      document.getElementById('edit-t-lainnya').value = Number(r.lainnya || 0);
+      hitungTotalEditTagihan();
+      openModal('modal-edit-tagihan');
+    }
+
+    function handleEditTagihan(e) {
+      e.preventDefault();
+      const rincian = {
+        sewa: Number(document.getElementById('edit-t-sewa').value || 0),
+        laundry: Number(document.getElementById('edit-t-laundry').value || 0),
+        air: Number(document.getElementById('edit-t-air').value || 0),
+        perbaikan: Number(document.getElementById('edit-t-perbaikan').value || 0),
+        lainnya: Number(document.getElementById('edit-t-lainnya').value || 0)
+      };
+      const payload = {
+        idTagihan: document.getElementById('edit-t-id').value,
+        bulan: document.getElementById('edit-t-bulan').value.trim(),
+        status: document.getElementById('edit-t-status').value,
+        nominal: Number(document.getElementById('edit-t-nominal').value || 0),
+        rincian
+      };
+      showLoading(true);
+      callServer('editTagihan', [payload], res => {
+        showLoading(false);
+        if (res && res.success) {
+          closeModal('modal-edit-tagihan');
+          showToast(res.message || 'Tagihan diperbarui!');
+          loadAdminData();
+        } else showToast((res && res.message) || 'Gagal memperbarui tagihan.', 'error');
+      });
+    }
+
+    function konfirmasiLunas(idTagihan) {
+      showLoading(true);
+      callServer('konfirmasiTagihanLunas', [idTagihan], res => {
+        showLoading(false);
+        if (res && res.success) { showToast(res.message || 'Tagihan lunas!'); loadAdminData(); }
+        else showToast((res && res.message) || 'Gagal memperbarui status.', 'error');
+      });
+    }
+
+    function openModalHapusTagihan(id, label) {
+      tagihanToDelete = id;
+      document.getElementById('hapus-tagihan-label').textContent = label;
+      openModal('modal-hapus-tagihan');
+    }
+
+    function confirmHapusTagihan() {
+      if (!tagihanToDelete) return;
+      showLoading(true);
+      callServer('hapusTagihan', [tagihanToDelete], res => {
+        showLoading(false);
+        closeModal('modal-hapus-tagihan');
+        if (res && res.success) { showToast(res.message || 'Tagihan dihapus!'); loadAdminData(); }
+        else showToast((res && res.message) || 'Gagal menghapus tagihan.', 'error');
+        tagihanToDelete = null;
+      });
+    }
+
+    function renderAdminPengaduan() {
+      const tbody = document.getElementById('table-admin-pengaduan');
+      if (!tbody || !adminDataCache) return;
+      const list = adminDataCache.pengaduan || [];
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-6 text-center text-slate-400 text-xs">Belum ada laporan / keluhan.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(pg => {
+        const st = pg['Status'] || 'Menunggu';
+        const badge = st === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : (st === 'Dikerjakan' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700');
+        return `
+          <tr class="hover:bg-[#fbf7ee]/60">
+            <td class="px-5 py-3 text-xs text-slate-500 whitespace-nowrap">${formatTanggalDDMMYY(pg['Tanggal'])}</td>
+            <td class="px-5 py-3 text-xs"><strong class="text-[#0f2d5e]">${escapeHtml(pg['Nama'] || '-')}</strong><br><span class="text-slate-400">Kamar ${escapeHtml(pg['No Kamar'] || '-')}</span></td>
+            <td class="px-5 py-3 text-xs text-slate-700">${escapeHtml(pg['Keluhan / Laporan'] || '-')}</td>
+            <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase whitespace-nowrap ${badge}">${escapeHtml(st)}</span></td>
+            <td class="px-5 py-3 text-right whitespace-nowrap space-x-1">
+              ${st !== 'Dikerjakan' && st !== 'Selesai' ? `<button onclick="ubahStatusPengaduan('${escapeHtml(pg['ID'])}', 'Dikerjakan')" class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-semibold">Kerjakan</button>` : ''}
+              ${st !== 'Selesai' ? `<button onclick="ubahStatusPengaduan('${escapeHtml(pg['ID'])}', 'Selesai')" class="px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 rounded-lg text-xs font-semibold">Selesai</button>` : '<span class="text-xs text-emerald-600 font-semibold"><i class="fa-solid fa-check-double"></i></span>'}
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function ubahStatusPengaduan(id, statusBaru) {
+      showLoading(true);
+      callServer('updateStatusPengaduan', [id, statusBaru], res => {
+        showLoading(false);
+        if (res && res.success) { showToast(res.message || 'Status diperbarui!'); loadAdminData(); }
+        else showToast((res && res.message) || 'Gagal memperbarui status.', 'error');
+      });
+    }
+
     function switchAdminTab(tabName) {
       document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
       document.querySelectorAll('.admin-tab-btn').forEach(btn => {
@@ -1408,6 +2009,167 @@
       if (tabName === 'info') {
         renderInfoAndTataTertib();
       }
+    }
+
+    function switchPenghuniTab(tabName) {
+      document.querySelectorAll('.penghuni-tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.penghuni-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-[#0f2d5e]', 'text-amber-100', 'border-amber-400/50');
+        btn.classList.add('bg-[#fffdf7]', 'text-[#0f2d5e]', 'border-amber-200/80');
+      });
+      const content = document.getElementById('penghuni-tab-' + tabName);
+      const activeBtn = document.getElementById('p-tab-btn-' + tabName);
+      if (content) content.classList.remove('hidden');
+      if (activeBtn) {
+        activeBtn.classList.add('bg-[#0f2d5e]', 'text-amber-100', 'border-amber-400/50');
+        activeBtn.classList.remove('bg-[#fffdf7]', 'text-[#0f2d5e]', 'border-amber-200/80');
+      }
+    }
+
+    function loadAdminData() {
+      showLoading(true);
+      callServer('getAdminDashboardData', [], res => {
+        showLoading(false);
+        if (!res || !res.success) {
+          return showToast((res && res.message) || 'Gagal memuat data admin.', 'error');
+        }
+        adminDataCache = res;
+        const st = res.stats || {};
+        document.getElementById('stat-total-kamar').textContent = st.totalKamar || 0;
+        document.getElementById('stat-kamar-info').textContent = `${st.kamarTerisi || 0} terisi • ${st.kamarKosong || 0} kosong`;
+        document.getElementById('stat-total-penghuni').textContent = st.totalPenghuni || 0;
+        document.getElementById('stat-pendapatan').textContent = formatRp(st.totalPendapatan || 0);
+        document.getElementById('stat-belum-lunas').textContent = st.tagihanBelumLunas || 0;
+
+        const pengaduanList = res.pengaduan || [];
+        const selesaiCount = pengaduanList.filter(p => p['Status'] === 'Selesai').length;
+        const belumSelesaiCount = pengaduanList.length - selesaiCount;
+        document.getElementById('stat-total-pengaduan').textContent = pengaduanList.length;
+        document.getElementById('stat-pengaduan-info').textContent = `${belumSelesaiCount} belum selesai • ${selesaiCount} selesai`;
+
+        // Render Kos
+        const gridKos = document.getElementById('grid-admin-kos');
+        if (gridKos) {
+          const kosList = res.kos || [];
+          gridKos.innerHTML = kosList.length ? '' : '<p class="text-sm text-slate-400 col-span-full text-center py-4">Belum ada data properti kos.</p>';
+          kosList.forEach(k => {
+            gridKos.innerHTML += `
+              <div class="p-4 bg-[#fbf7ee] border border-amber-200/80 rounded-2xl space-y-2">
+                <div class="flex justify-between items-start gap-2">
+                  <h4 class="font-bold text-[#0f2d5e]">${escapeHtml(k['Nama Kos'] || '-')}</h4>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">${escapeHtml(k['Tipe'] || '-')}</span>
+                </div>
+                <p class="text-xs text-slate-600">${escapeHtml(k['Alamat'] || '-')}</p>
+                <p class="text-xs text-slate-500">Kamar: <strong>${escapeHtml(k['Jumlah Kamar'] || 0)}</strong> • WA: ${escapeHtml(k['Kontak'] || '-')}</p>
+              </div>`;
+          });
+        }
+
+        // Render Kamar
+        const tbodyKamar = document.getElementById('table-admin-kamar');
+        if (tbodyKamar) {
+          const kosMap = {};
+          (res.kos || []).forEach(k => { kosMap[k['ID Kos']] = k['Nama Kos']; });
+          const kamarList = res.kamar || [];
+          tbodyKamar.innerHTML = kamarList.length ? '' : '<tr><td colspan="8" class="px-5 py-6 text-center text-slate-400">Belum ada data kamar.</td></tr>';
+          kamarList.forEach(km => {
+            const namaKos = kosMap[km['ID Kos']] || km['ID Kos'] || '-';
+            const isTerisi = km['Status'] === 'Terisi';
+            const badge = isTerisi ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600';
+            tbodyKamar.innerHTML += `
+              <tr class="hover:bg-amber-50/40">
+                <td class="px-5 py-3 font-bold text-[#0f2d5e] whitespace-nowrap">${escapeHtml(km['No Kamar'])}</td>
+                <td class="px-5 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">${escapeHtml(namaKos)}</span></td>
+                <td class="px-5 py-3 whitespace-nowrap">${escapeHtml(km['Tipe'])}</td>
+                <td class="px-5 py-3 font-semibold whitespace-nowrap tabular-nums">${formatRp(km['Harga Per Bulan'])}</td>
+                <td class="px-5 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badge}">${escapeHtml(km['Status'])}</span></td>
+                <td class="px-5 py-3 whitespace-nowrap">${escapeHtml(km['Nama Penghuni'] || '-')}</td>
+                <td class="px-5 py-3 text-xs text-slate-600">${escapeHtml(km['Fasilitas'] || '-')}</td>
+                <td class="px-5 py-3 text-right whitespace-nowrap text-xs text-slate-400">-</td>
+              </tr>`;
+          });
+        }
+
+        // Render Penghuni
+        const tbodyPenghuni = document.getElementById('table-admin-penghuni');
+        if (tbodyPenghuni) {
+          const pList = res.penghuni || [];
+          tbodyPenghuni.innerHTML = pList.length ? '' : '<tr><td colspan="6" class="px-5 py-6 text-center text-slate-400">Belum ada data penghuni.</td></tr>';
+          pList.forEach(p => {
+            tbodyPenghuni.innerHTML += `
+              <tr class="hover:bg-amber-50/40">
+                <td class="px-5 py-3 font-semibold text-[#0f2d5e] whitespace-nowrap">${escapeHtml(p['Nama Lengkap'])}</td>
+                <td class="px-5 py-3 whitespace-nowrap">${escapeHtml(p['Username'])}</td>
+                <td class="px-5 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${escapeHtml(p['No Kamar'])}</span></td>
+                <td class="px-5 py-3 whitespace-nowrap">${escapeHtml(p['No HP'])}</td>
+                <td class="px-5 py-3 whitespace-nowrap">${formatTanggalDDMMYY(p['Tanggal Masuk'])}</td>
+                <td class="px-5 py-3 text-right whitespace-nowrap">
+                  <button onclick="openModalResetPassword('${escapeHtml(p['ID'])}','${escapeHtml(p['Nama Lengkap'])}')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg text-xs font-semibold">Reset PW</button>
+                </td>
+              </tr>`;
+          });
+        }
+
+        // Render Tagihan
+        renderAdminTagihan();
+
+        // Render Pengaduan
+        const tbodyPengaduan = document.getElementById('table-admin-pengaduan');
+        if (tbodyPengaduan) {
+          tbodyPengaduan.innerHTML = pengaduanList.length ? '' : '<tr><td colspan="5" class="px-5 py-6 text-center text-slate-400">Belum ada laporan.</td></tr>';
+          pengaduanList.forEach(pg => {
+            const st = pg['Status'] || 'Menunggu';
+            const badge = st === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
+            tbodyPengaduan.innerHTML += `
+              <tr class="hover:bg-amber-50/40">
+                <td class="px-5 py-3 text-xs whitespace-nowrap">${formatTanggalDDMMYY(pg['Tanggal'])}</td>
+                <td class="px-5 py-3 whitespace-nowrap"><p class="font-semibold text-[#0f2d5e]">${escapeHtml(pg['Nama'])}</p><p class="text-[11px] text-slate-400">Kamar ${escapeHtml(pg['No Kamar'])}</p></td>
+                <td class="px-5 py-3 text-xs text-slate-700">${escapeHtml(pg['Keluhan / Laporan'])}</td>
+                <td class="px-5 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badge}">${escapeHtml(st)}</span></td>
+                <td class="px-5 py-3 text-right whitespace-nowrap text-xs text-slate-400">-</td>
+              </tr>`;
+          });
+        }
+      }, err => {
+        showLoading(false);
+        showToast('Gagal memuat data admin: ' + (err && err.message ? err.message : err), 'error');
+      });
+    }
+
+    function renderAdminTagihan() {
+      const tbody = document.getElementById('table-admin-tagihan');
+      if (!tbody || !adminDataCache) return;
+      const bulanFilter = (document.getElementById('filter-tagihan-bulan')?.value || '').toLowerCase();
+      const tahunFilter = (document.getElementById('filter-tagihan-tahun')?.value || '');
+      let list = adminDataCache.tagihan || [];
+      if (bulanFilter) list = list.filter(t => String(t['Bulan/Tahun'] || '').toLowerCase().includes(bulanFilter));
+      if (tahunFilter) list = list.filter(t => String(t['Bulan/Tahun'] || '').includes(tahunFilter));
+      tbody.innerHTML = list.length ? '' : '<tr><td colspan="6" class="px-5 py-6 text-center text-slate-400">Belum ada data tagihan.</td></tr>';
+      list.forEach(t => {
+        const isLunas = t['Status'] === 'Lunas';
+        const isVerif = t['Status'] === 'Menunggu Verifikasi';
+        const badge = isLunas ? 'bg-emerald-100 text-emerald-700' : (isVerif ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700');
+        const tJson = JSON.stringify(t).replace(/"/g, '&quot;');
+        tbody.innerHTML += `
+          <tr class="hover:bg-amber-50/40">
+            <td class="px-5 py-3 font-semibold text-[#0f2d5e] whitespace-nowrap">${escapeHtml(t['Nama Penghuni'])}</td>
+            <td class="px-5 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${escapeHtml(t['No Kamar'])}</span></td>
+            <td class="px-5 py-3 whitespace-nowrap">${escapeHtml(t['Bulan/Tahun'])}</td>
+            <td class="px-5 py-3 font-bold text-[#0f2d5e] whitespace-nowrap tabular-nums">${formatRp(t['Nominal'])}</td>
+            <td class="px-5 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badge}">${escapeHtml(t['Status'])}</span></td>
+            <td class="px-5 py-3 text-right whitespace-nowrap">
+              <button onclick="openModalInvoice(${tJson})" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-semibold">${isLunas ? 'Kwitansi' : 'Invoice'}</button>
+            </td>
+          </tr>`;
+      });
+    }
+
+    function resetFilterTagihan() {
+      const b = document.getElementById('filter-tagihan-bulan');
+      const th = document.getElementById('filter-tagihan-tahun');
+      if (b) b.value = '';
+      if (th) th.value = '';
+      renderAdminTagihan();
     }
 
     function openModalResetPassword(id, nama) {
