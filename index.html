@@ -1123,16 +1123,21 @@
 
     const STORAGE_INFO_KEY = 'geu_info_tata_tertib_v1';
     const STORAGE_SESSION_KEY = 'geu_session_user_v1';
+    const STORAGE_LAST_ACTIVITY_KEY = 'geu_last_activity_v1';
     const IDLE_TIMEOUT_MS = 5 * 60 * 1000; // 5 menit tidak ada aktivitas
     let idleTimer = null;
+
+    function updateLastActivity() {
+      try { localStorage.setItem(STORAGE_LAST_ACTIVITY_KEY, String(Date.now())); } catch (e) {}
+    }
 
     function resetIdleTimer() {
       if (idleTimer) clearTimeout(idleTimer);
       if (!currentUser) return;
+      updateLastActivity();
       idleTimer = setTimeout(() => {
         if (currentUser) {
-          logout();
-          showToast('Sesi berakhir otomatis karena tidak ada aktivitas selama 5 menit.', 'error');
+          logout(true);
         }
       }, IDLE_TIMEOUT_MS);
     }
@@ -1482,13 +1487,16 @@
     }
 
     function openModalLogout() { openModal('modal-logout'); }
-    function confirmLogout() { closeModal('modal-logout'); logout(); }
-    function logout() {
+    function confirmLogout() { closeModal('modal-logout'); logout(false); }
+    function logout(isTimeout = false) {
       stopIdleTimer();
       currentUser = null;
       adminDataCache = null;
       selectedKosFilter = null;
-      try { localStorage.removeItem(STORAGE_SESSION_KEY); } catch (e) {}
+      try {
+        localStorage.removeItem(STORAGE_SESSION_KEY);
+        localStorage.removeItem(STORAGE_LAST_ACTIVITY_KEY);
+      } catch (e) {}
       document.getElementById('login-form').reset();
       hideLoginError();
       const appView = document.getElementById('app-view');
