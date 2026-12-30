@@ -1459,20 +1459,22 @@
         const idKos = k['ID Kos'] || '';
         const jumlahKamar = (adminDataCache.kamar || []).filter(km => String(km['ID Kos'] || '') === String(idKos)).length;
         return `
-          <div class="bg-[#fbf7ee] border border-amber-200/80 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:shadow-md transition">
+          <div role="button" tabindex="0"
+               onclick="lihatKamarKos('${escapeHtml(idKos)}')"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();lihatKamarKos('${escapeHtml(idKos)}');}"
+               class="bg-[#fbf7ee] border border-amber-200/80 hover:border-amber-400 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:shadow-md transition cursor-pointer group">
             <div>
               <div class="flex items-start justify-between gap-2">
-                <h4 class="font-bold text-[#0f2d5e]">${escapeHtml(k['Nama Kos'] || '-')}</h4>
+                <h4 class="font-bold text-[#0f2d5e] group-hover:text-amber-700 transition">${escapeHtml(k['Nama Kos'] || '-')}</h4>
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">${escapeHtml(k['Tipe'] || 'Campur')}</span>
               </div>
               <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-location-dot mr-1 text-amber-600"></i>${escapeHtml(k['Alamat'] || '-')}</p>
               <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-phone mr-1 text-emerald-600"></i>${escapeHtml(k['Kontak'] || '-')}</p>
               <p class="text-xs font-semibold text-[#0f2d5e] mt-2">${jumlahKamar} kamar terdaftar</p>
             </div>
-            <button type="button" onclick="lihatKamarKos('${escapeHtml(idKos)}')"
-              class="w-full py-2 bg-[#0f2d5e] hover:bg-[#091b3a] text-amber-100 rounded-xl text-xs font-semibold transition">
+            <div class="w-full py-2 bg-[#0f2d5e] group-hover:bg-[#091b3a] text-amber-100 rounded-xl text-xs font-semibold transition text-center">
               Lihat Kamar <i class="fa-solid fa-arrow-right ml-1"></i>
-            </button>
+            </div>
           </div>`;
       }).join('');
     }
@@ -2009,167 +2011,6 @@
       if (tabName === 'info') {
         renderInfoAndTataTertib();
       }
-    }
-
-    function switchPenghuniTab(tabName) {
-      document.querySelectorAll('.penghuni-tab-content').forEach(el => el.classList.add('hidden'));
-      document.querySelectorAll('.penghuni-tab-btn').forEach(btn => {
-        btn.classList.remove('bg-[#0f2d5e]', 'text-amber-100', 'border-amber-400/50');
-        btn.classList.add('bg-[#fffdf7]', 'text-[#0f2d5e]', 'border-amber-200/80');
-      });
-      const content = document.getElementById('penghuni-tab-' + tabName);
-      const activeBtn = document.getElementById('p-tab-btn-' + tabName);
-      if (content) content.classList.remove('hidden');
-      if (activeBtn) {
-        activeBtn.classList.add('bg-[#0f2d5e]', 'text-amber-100', 'border-amber-400/50');
-        activeBtn.classList.remove('bg-[#fffdf7]', 'text-[#0f2d5e]', 'border-amber-200/80');
-      }
-    }
-
-    function loadAdminData() {
-      showLoading(true);
-      callServer('getAdminDashboardData', [], res => {
-        showLoading(false);
-        if (!res || !res.success) {
-          return showToast((res && res.message) || 'Gagal memuat data admin.', 'error');
-        }
-        adminDataCache = res;
-        const st = res.stats || {};
-        document.getElementById('stat-total-kamar').textContent = st.totalKamar || 0;
-        document.getElementById('stat-kamar-info').textContent = `${st.kamarTerisi || 0} terisi • ${st.kamarKosong || 0} kosong`;
-        document.getElementById('stat-total-penghuni').textContent = st.totalPenghuni || 0;
-        document.getElementById('stat-pendapatan').textContent = formatRp(st.totalPendapatan || 0);
-        document.getElementById('stat-belum-lunas').textContent = st.tagihanBelumLunas || 0;
-
-        const pengaduanList = res.pengaduan || [];
-        const selesaiCount = pengaduanList.filter(p => p['Status'] === 'Selesai').length;
-        const belumSelesaiCount = pengaduanList.length - selesaiCount;
-        document.getElementById('stat-total-pengaduan').textContent = pengaduanList.length;
-        document.getElementById('stat-pengaduan-info').textContent = `${belumSelesaiCount} belum selesai • ${selesaiCount} selesai`;
-
-        // Render Kos
-        const gridKos = document.getElementById('grid-admin-kos');
-        if (gridKos) {
-          const kosList = res.kos || [];
-          gridKos.innerHTML = kosList.length ? '' : '<p class="text-sm text-slate-400 col-span-full text-center py-4">Belum ada data properti kos.</p>';
-          kosList.forEach(k => {
-            gridKos.innerHTML += `
-              <div class="p-4 bg-[#fbf7ee] border border-amber-200/80 rounded-2xl space-y-2">
-                <div class="flex justify-between items-start gap-2">
-                  <h4 class="font-bold text-[#0f2d5e]">${escapeHtml(k['Nama Kos'] || '-')}</h4>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">${escapeHtml(k['Tipe'] || '-')}</span>
-                </div>
-                <p class="text-xs text-slate-600">${escapeHtml(k['Alamat'] || '-')}</p>
-                <p class="text-xs text-slate-500">Kamar: <strong>${escapeHtml(k['Jumlah Kamar'] || 0)}</strong> • WA: ${escapeHtml(k['Kontak'] || '-')}</p>
-              </div>`;
-          });
-        }
-
-        // Render Kamar
-        const tbodyKamar = document.getElementById('table-admin-kamar');
-        if (tbodyKamar) {
-          const kosMap = {};
-          (res.kos || []).forEach(k => { kosMap[k['ID Kos']] = k['Nama Kos']; });
-          const kamarList = res.kamar || [];
-          tbodyKamar.innerHTML = kamarList.length ? '' : '<tr><td colspan="8" class="px-5 py-6 text-center text-slate-400">Belum ada data kamar.</td></tr>';
-          kamarList.forEach(km => {
-            const namaKos = kosMap[km['ID Kos']] || km['ID Kos'] || '-';
-            const isTerisi = km['Status'] === 'Terisi';
-            const badge = isTerisi ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600';
-            tbodyKamar.innerHTML += `
-              <tr class="hover:bg-amber-50/40">
-                <td class="px-5 py-3 font-bold text-[#0f2d5e] whitespace-nowrap">${escapeHtml(km['No Kamar'])}</td>
-                <td class="px-5 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">${escapeHtml(namaKos)}</span></td>
-                <td class="px-5 py-3 whitespace-nowrap">${escapeHtml(km['Tipe'])}</td>
-                <td class="px-5 py-3 font-semibold whitespace-nowrap tabular-nums">${formatRp(km['Harga Per Bulan'])}</td>
-                <td class="px-5 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badge}">${escapeHtml(km['Status'])}</span></td>
-                <td class="px-5 py-3 whitespace-nowrap">${escapeHtml(km['Nama Penghuni'] || '-')}</td>
-                <td class="px-5 py-3 text-xs text-slate-600">${escapeHtml(km['Fasilitas'] || '-')}</td>
-                <td class="px-5 py-3 text-right whitespace-nowrap text-xs text-slate-400">-</td>
-              </tr>`;
-          });
-        }
-
-        // Render Penghuni
-        const tbodyPenghuni = document.getElementById('table-admin-penghuni');
-        if (tbodyPenghuni) {
-          const pList = res.penghuni || [];
-          tbodyPenghuni.innerHTML = pList.length ? '' : '<tr><td colspan="6" class="px-5 py-6 text-center text-slate-400">Belum ada data penghuni.</td></tr>';
-          pList.forEach(p => {
-            tbodyPenghuni.innerHTML += `
-              <tr class="hover:bg-amber-50/40">
-                <td class="px-5 py-3 font-semibold text-[#0f2d5e] whitespace-nowrap">${escapeHtml(p['Nama Lengkap'])}</td>
-                <td class="px-5 py-3 whitespace-nowrap">${escapeHtml(p['Username'])}</td>
-                <td class="px-5 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${escapeHtml(p['No Kamar'])}</span></td>
-                <td class="px-5 py-3 whitespace-nowrap">${escapeHtml(p['No HP'])}</td>
-                <td class="px-5 py-3 whitespace-nowrap">${formatTanggalDDMMYY(p['Tanggal Masuk'])}</td>
-                <td class="px-5 py-3 text-right whitespace-nowrap">
-                  <button onclick="openModalResetPassword('${escapeHtml(p['ID'])}','${escapeHtml(p['Nama Lengkap'])}')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg text-xs font-semibold">Reset PW</button>
-                </td>
-              </tr>`;
-          });
-        }
-
-        // Render Tagihan
-        renderAdminTagihan();
-
-        // Render Pengaduan
-        const tbodyPengaduan = document.getElementById('table-admin-pengaduan');
-        if (tbodyPengaduan) {
-          tbodyPengaduan.innerHTML = pengaduanList.length ? '' : '<tr><td colspan="5" class="px-5 py-6 text-center text-slate-400">Belum ada laporan.</td></tr>';
-          pengaduanList.forEach(pg => {
-            const st = pg['Status'] || 'Menunggu';
-            const badge = st === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
-            tbodyPengaduan.innerHTML += `
-              <tr class="hover:bg-amber-50/40">
-                <td class="px-5 py-3 text-xs whitespace-nowrap">${formatTanggalDDMMYY(pg['Tanggal'])}</td>
-                <td class="px-5 py-3 whitespace-nowrap"><p class="font-semibold text-[#0f2d5e]">${escapeHtml(pg['Nama'])}</p><p class="text-[11px] text-slate-400">Kamar ${escapeHtml(pg['No Kamar'])}</p></td>
-                <td class="px-5 py-3 text-xs text-slate-700">${escapeHtml(pg['Keluhan / Laporan'])}</td>
-                <td class="px-5 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badge}">${escapeHtml(st)}</span></td>
-                <td class="px-5 py-3 text-right whitespace-nowrap text-xs text-slate-400">-</td>
-              </tr>`;
-          });
-        }
-      }, err => {
-        showLoading(false);
-        showToast('Gagal memuat data admin: ' + (err && err.message ? err.message : err), 'error');
-      });
-    }
-
-    function renderAdminTagihan() {
-      const tbody = document.getElementById('table-admin-tagihan');
-      if (!tbody || !adminDataCache) return;
-      const bulanFilter = (document.getElementById('filter-tagihan-bulan')?.value || '').toLowerCase();
-      const tahunFilter = (document.getElementById('filter-tagihan-tahun')?.value || '');
-      let list = adminDataCache.tagihan || [];
-      if (bulanFilter) list = list.filter(t => String(t['Bulan/Tahun'] || '').toLowerCase().includes(bulanFilter));
-      if (tahunFilter) list = list.filter(t => String(t['Bulan/Tahun'] || '').includes(tahunFilter));
-      tbody.innerHTML = list.length ? '' : '<tr><td colspan="6" class="px-5 py-6 text-center text-slate-400">Belum ada data tagihan.</td></tr>';
-      list.forEach(t => {
-        const isLunas = t['Status'] === 'Lunas';
-        const isVerif = t['Status'] === 'Menunggu Verifikasi';
-        const badge = isLunas ? 'bg-emerald-100 text-emerald-700' : (isVerif ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700');
-        const tJson = JSON.stringify(t).replace(/"/g, '&quot;');
-        tbody.innerHTML += `
-          <tr class="hover:bg-amber-50/40">
-            <td class="px-5 py-3 font-semibold text-[#0f2d5e] whitespace-nowrap">${escapeHtml(t['Nama Penghuni'])}</td>
-            <td class="px-5 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${escapeHtml(t['No Kamar'])}</span></td>
-            <td class="px-5 py-3 whitespace-nowrap">${escapeHtml(t['Bulan/Tahun'])}</td>
-            <td class="px-5 py-3 font-bold text-[#0f2d5e] whitespace-nowrap tabular-nums">${formatRp(t['Nominal'])}</td>
-            <td class="px-5 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badge}">${escapeHtml(t['Status'])}</span></td>
-            <td class="px-5 py-3 text-right whitespace-nowrap">
-              <button onclick="openModalInvoice(${tJson})" class="px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-lg text-xs font-semibold">${isLunas ? 'Kwitansi' : 'Invoice'}</button>
-            </td>
-          </tr>`;
-      });
-    }
-
-    function resetFilterTagihan() {
-      const b = document.getElementById('filter-tagihan-bulan');
-      const th = document.getElementById('filter-tagihan-tahun');
-      if (b) b.value = '';
-      if (th) th.value = '';
-      renderAdminTagihan();
     }
 
     function openModalResetPassword(id, nama) {
