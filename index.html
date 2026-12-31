@@ -334,8 +334,13 @@
         </div>
 
         <!-- TAGIHAN SAYA -->
-        <div id="section-tagihan-saya" class="bg-white rounded-2xl p-5 border border-amber-200/70 shadow-sm scroll-mt-24 transition-all duration-300">
-          <h3 class="font-bold text-[#0f2d5e] mb-3"><i class="fa-solid fa-receipt text-amber-600 mr-2"></i>Tagihan Saya</h3>
+        <div id="section-tagihan-saya" class="hidden bg-white rounded-2xl p-5 border border-amber-200/70 shadow-sm scroll-mt-24 transition-all duration-300">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-[#0f2d5e]"><i class="fa-solid fa-receipt text-amber-600 mr-2"></i>Tagihan Saya</h3>
+            <button type="button" onclick="toggleTagihanSaya(false)" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">
+              <i class="fa-solid fa-xmark mr-1"></i>Tutup
+            </button>
+          </div>
           <div id="p-list-tagihan" class="space-y-3"></div>
         </div>
 
@@ -380,9 +385,22 @@
       <!-- TAB PENGHUNI: PROFIL SAYA -->
       <section id="p-tab-profil" class="hidden space-y-4">
         <form onsubmit="handleSimpanProfil(event)" class="bg-white rounded-2xl p-5 sm:p-6 border border-amber-200/70 shadow-sm space-y-6">
-          <div class="flex items-center justify-between border-b border-amber-200 pb-3">
-            <h3 class="font-bold text-lg text-[#0f2d5e]"><i class="fa-solid fa-id-card text-amber-600 mr-2"></i>Profil Lengkap Penghuni</h3>
-            <span class="text-xs text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full font-semibold">Tersimpan di Google Drive</span>
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-amber-200 pb-4">
+            <div>
+              <h3 class="font-bold text-lg text-[#0f2d5e]"><i class="fa-solid fa-id-card text-amber-600 mr-2"></i>Profil Lengkap Penghuni</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Maksimal ukuran setiap foto adalah 7 MB</p>
+            </div>
+            <!-- FOTO PROFIL DI KANAN ATAS -->
+            <div class="flex items-center gap-3 bg-[#fbf7ee] p-2.5 pr-3.5 rounded-2xl border border-amber-200">
+              <img id="preview-pf-profil" src="https://placehold.co/150x150/e2e8f0/64748b?text=Profil" class="w-16 h-16 rounded-xl object-cover border border-amber-300 bg-white">
+              <div class="text-left">
+                <p class="text-xs font-bold text-[#0f2d5e] mb-1">Foto Profil</p>
+                <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0f2d5e] hover:bg-[#193d7a] text-white text-[11px] font-semibold transition">
+                  <i class="fa-solid fa-camera"></i> Pilih Foto
+                  <input type="file" accept="image/*" onchange="previewProfilImage(this, 'preview-pf-profil', 'fotoProfil')" class="hidden">
+                </label>
+              </div>
+            </div>
           </div>
 
           <!-- DATA PRIBADI -->
@@ -395,6 +413,17 @@
             <div><label class="text-xs font-semibold text-[#0f2d5e]">No HP / WhatsApp</label><input id="pf-hp" type="text" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
             <div><label class="text-xs font-semibold text-[#0f2d5e]">Email</label><input id="pf-email" type="email" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
             <div class="md:col-span-2"><label class="text-xs font-semibold text-[#0f2d5e]">Alamat Sesuai KTP</label><textarea id="pf-alamat" rows="2" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></textarea></div>
+            <!-- FOTO KTP DI BAWAH ALAMAT SESUAI KTP -->
+            <div class="md:col-span-2">
+              <div class="p-3.5 bg-[#fbf7ee] rounded-xl border border-amber-200 flex flex-col sm:flex-row sm:items-center gap-4">
+                <img id="preview-pf-ktp" src="https://placehold.co/240x140/e2e8f0/64748b?text=Foto+KTP" class="w-full sm:w-48 h-28 rounded-xl object-cover border border-amber-300 bg-white">
+                <div class="space-y-1.5">
+                  <p class="text-xs font-bold text-[#0f2d5e]">Foto KTP</p>
+                  <p class="text-[11px] text-slate-500">Pastikan foto KTP jelas dan terbaca (Maks 7 MB).</p>
+                  <input type="file" accept="image/*" onchange="previewProfilImage(this, 'preview-pf-ktp', 'fotoKtp')" class="text-xs w-full">
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- KONTAK DARURAT -->
@@ -407,38 +436,26 @@
             </div>
           </div>
 
-          <!-- INFORMASI KENDARAAN (MOTOR, MOBIL, TIDAK ADA) -->
+          <!-- INFORMASI KENDARAAN (HANYA BOLEH PILIH 1) -->
           <div>
             <h4 class="font-bold text-sm text-[#0f2d5e] mb-2 border-b border-amber-100 pb-1">Informasi Kendaraan</h4>
             <div class="flex flex-wrap gap-4 mb-3">
-              <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="pf-kendaraan" value="Motor" class="rounded"> Motor</label>
-              <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="pf-kendaraan" value="Mobil" class="rounded"> Mobil</label>
-              <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="pf-kendaraan" value="Tidak Ada" class="rounded"> Tidak Ada</label>
+              <label class="inline-flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" name="pf-kendaraan" value="Motor" onchange="handleKendaraanCheckbox(this)" class="rounded"> Motor</label>
+              <label class="inline-flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" name="pf-kendaraan" value="Mobil" onchange="handleKendaraanCheckbox(this)" class="rounded"> Mobil</label>
+              <label class="inline-flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" name="pf-kendaraan" value="Tidak Ada" onchange="handleKendaraanCheckbox(this)" class="rounded"> Tidak Ada</label>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div><label class="text-xs font-semibold text-[#0f2d5e]">Merek & Warna</label><input id="pf-kend-merek" type="text" placeholder="Honda Beat Hitam" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
-              <div><label class="text-xs font-semibold text-[#0f2d5e]">Nomor Polisi</label><input id="pf-kend-nopol" type="text" placeholder="B 1234 XYZ" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
-            </div>
-          </div>
-
-          <!-- DOKUMEN FOTO (GOOGLE DRIVE) -->
-          <div>
-            <h4 class="font-bold text-sm text-[#0f2d5e] mb-3 border-b border-amber-100 pb-1">Dokumen Foto (Maks 2 MB per foto)</h4>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="p-3 bg-[#fbf7ee] rounded-xl border border-amber-200 text-center">
-                <p class="text-xs font-bold text-[#0f2d5e] mb-2">Foto Profil</p>
-                <img id="preview-pf-profil" src="https://placehold.co/150x150/e2e8f0/64748b?text=Profil" class="w-28 h-28 mx-auto rounded-xl object-cover border mb-2">
-                <input type="file" accept="image/*" onchange="previewProfilImage(this, 'preview-pf-profil', 'fotoProfil')" class="text-xs w-full">
+            <div id="pf-kendaraan-detail" class="space-y-4">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div><label class="text-xs font-semibold text-[#0f2d5e]">Merek & Warna</label><input id="pf-kend-merek" type="text" placeholder="Honda Beat Hitam" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
+                <div><label class="text-xs font-semibold text-[#0f2d5e]">Nomor Polisi</label><input id="pf-kend-nopol" type="text" placeholder="B 1234 XYZ" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
               </div>
-              <div class="p-3 bg-[#fbf7ee] rounded-xl border border-amber-200 text-center">
-                <p class="text-xs font-bold text-[#0f2d5e] mb-2">Foto KTP</p>
-                <img id="preview-pf-ktp" src="https://placehold.co/150x100/e2e8f0/64748b?text=KTP" class="w-full h-28 mx-auto rounded-xl object-cover border mb-2">
-                <input type="file" accept="image/*" onchange="previewProfilImage(this, 'preview-pf-ktp', 'fotoKtp')" class="text-xs w-full">
-              </div>
-              <div class="p-3 bg-[#fbf7ee] rounded-xl border border-amber-200 text-center">
-                <p class="text-xs font-bold text-[#0f2d5e] mb-2">Foto Kendaraan</p>
-                <img id="preview-pf-kendaraan" src="https://placehold.co/150x100/e2e8f0/64748b?text=Kendaraan" class="w-full h-28 mx-auto rounded-xl object-cover border mb-2">
-                <input type="file" accept="image/*" onchange="previewProfilImage(this, 'preview-pf-kendaraan', 'fotoKendaraan')" class="text-xs w-full">
+              <div class="p-3.5 bg-[#fbf7ee] rounded-xl border border-amber-200 flex flex-col sm:flex-row sm:items-center gap-4">
+                <img id="preview-pf-kendaraan" src="https://placehold.co/240x140/e2e8f0/64748b?text=Foto+Kendaraan" class="w-full sm:w-48 h-28 rounded-xl object-cover border border-amber-300 bg-white">
+                <div class="space-y-1.5">
+                  <p class="text-xs font-bold text-[#0f2d5e]">Foto Kendaraan</p>
+                  <p class="text-[11px] text-slate-500">Unggah foto kendaraan Anda (Maks 7 MB).</p>
+                  <input type="file" accept="image/*" onchange="previewProfilImage(this, 'preview-pf-kendaraan', 'fotoKendaraan')" class="text-xs w-full">
+                </div>
               </div>
             </div>
           </div>
@@ -666,17 +683,26 @@
 
   <!-- MODAL DETAIL / RINCIAN TAGIHAN -->
   <div id="modal-detail-tagihan" class="fixed inset-0 bg-[#091b3a]/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-[#fffdf7] rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in border border-amber-400/40">
-      <div class="flex justify-between items-center mb-4 pb-3 border-b border-amber-200/70">
-        <h3 id="detail-tagihan-title" class="font-bold text-lg text-[#0f2d5e]"><i class="fa-solid fa-receipt mr-2 text-amber-600"></i>Detail Rincian Tagihan</h3>
+    <div id="printable-invoice-card" class="bg-[#fffdf7] rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in border border-amber-400/40">
+      <div class="flex justify-between items-start mb-4 pb-3 border-b border-amber-200/70">
+        <div class="flex flex-col items-start">
+          <img src="https://drive.google.com/thumbnail?id=1bfUoiXJT3zaqbh_nvNTzKsTxMzS0mgca&sz=w400"
+            onerror="this.onerror=null;this.src='https://placehold.co/180x50/fbf7ee/0f2d5e?text=Griyo+Eyang+Uti';"
+            alt="Logo Griyo Eyang Uti"
+            class="h-11 object-contain mb-1.5">
+          <p id="detail-tagihan-title" class="font-bold text-xs uppercase tracking-wider text-amber-700">Invoice Tagihan Sewa</p>
+        </div>
         <button type="button" onclick="closeModal('modal-detail-tagihan')" class="text-slate-400 hover:text-[#0f2d5e] transition"><i class="fa-solid fa-xmark text-xl"></i></button>
       </div>
       <div id="detail-tagihan-content" class="space-y-3 text-sm"></div>
       <div class="flex gap-2 mt-5">
-        <button type="button" onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-sm hover:bg-amber-700 transition">
+        <button type="button" onclick="downloadInvoiceModal()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs sm:text-sm hover:bg-emerald-700 transition">
+          <i class="fa-solid fa-download mr-1"></i> Download
+        </button>
+        <button type="button" onclick="printInvoiceModal()" class="flex-1 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-xs sm:text-sm hover:bg-amber-700 transition">
           <i class="fa-solid fa-print mr-1"></i> Cetak
         </button>
-        <button type="button" onclick="closeModal('modal-detail-tagihan')" class="flex-1 py-2.5 rounded-xl bg-[#0f2d5e] text-white font-bold text-sm hover:bg-[#193d7a] transition">Tutup</button>
+        <button type="button" onclick="closeModal('modal-detail-tagihan')" class="flex-1 py-2.5 rounded-xl bg-[#0f2d5e] text-white font-bold text-xs sm:text-sm hover:bg-[#193d7a] transition">Tutup</button>
       </div>
     </div>
   </div>
@@ -1314,6 +1340,23 @@
       if (current && uniqueBulan.includes(current)) sel.value = current;
     }
 
+    function populateSelectPenghuniTagihan() {
+      const sel = document.getElementById('ttag-nama');
+      if (!sel || !adminDataCache) return;
+      const current = sel.value;
+      const list = adminDataCache.penghuni || [];
+      sel.innerHTML = '<option value="">-- Pilih Penghuni --</option>' +
+        list.map(p => {
+          const uname = String(p['Username'] || '').trim();
+          const nama = String(p['Nama Lengkap'] || uname).trim();
+          const kamar = String(p['No Kamar'] || '-').trim();
+          return `<option value="${escapeHtml(uname)}">${escapeHtml(nama)} (Kamar ${escapeHtml(kamar)})</option>`;
+        }).join('');
+      if (current && list.some(p => String(p['Username'] || '').trim() === current)) {
+        sel.value = current;
+      }
+    }
+
     function getFilteredAdminTagihan() {
       const search = (document.getElementById('filter-tagihan-search')?.value || '').trim().toLowerCase();
       const filterBulan = (document.getElementById('filter-tagihan-bulan')?.value || '').trim().toLowerCase();
@@ -1447,6 +1490,7 @@
 
       const kendList = String(d['Jenis Kendaraan'] || '').split(',').map(s => s.trim());
       document.querySelectorAll('input[name="pf-kendaraan"]').forEach(cb => cb.checked = kendList.includes(cb.value));
+      toggleKendaraanDetailVisibility();
 
       profilImagesDraft.fotoProfil = d['Foto Profil'] || '';
       profilImagesDraft.fotoKtp = d['Foto KTP'] || '';
@@ -1460,10 +1504,27 @@
       if (profilImagesDraft.fotoKendaraan) document.getElementById('preview-pf-kendaraan').src = profilImagesDraft.fotoKendaraan;
     }
 
+    function handleKendaraanCheckbox(clickedCb) {
+      if (clickedCb && clickedCb.checked) {
+        document.querySelectorAll('input[name="pf-kendaraan"]').forEach(cb => {
+          if (cb !== clickedCb) cb.checked = false;
+        });
+      }
+      toggleKendaraanDetailVisibility();
+    }
+
+    function toggleKendaraanDetailVisibility() {
+      const checked = document.querySelector('input[name="pf-kendaraan"]:checked');
+      const detailBox = document.getElementById('pf-kendaraan-detail');
+      if (!detailBox) return;
+      const isTidakAda = checked && checked.value === 'Tidak Ada';
+      detailBox.classList.toggle('hidden', isTidakAda);
+    }
+
     function previewProfilImage(input, previewId, fieldKey) {
       const file = input.files?.[0];
       if (!file) return;
-      if (file.size > 2 * 1024 * 1024) { showToast('Ukuran foto maksimal 2 MB!', 'error'); input.value = ''; return; }
+      if (file.size > 7 * 1024 * 1024) { showToast('Ukuran foto maksimal 7 MB!', 'error'); input.value = ''; return; }
       const reader = new FileReader();
       reader.onload = ev => {
         profilImagesDraft[fieldKey] = ev.target.result;
@@ -1526,37 +1587,128 @@
         r = { sewa: Number(t['Nominal'] || 0), laundry: 0, air: 0, perbaikan: 0, lainnya: 0 };
       }
 
-      const lunas = t['Status'] === 'Lunas';
+      const lunas = String(t['Status'] || '') === 'Lunas';
+      window.currentDetailTagihanId = String(t['ID Tagihan'] || 'tagihan');
+
       const titleEl = document.getElementById('detail-tagihan-title');
       if (titleEl) {
-        titleEl.innerHTML = lunas
-          ? '<i class="fa-solid fa-receipt mr-2 text-emerald-600"></i>Kuitansi Pembayaran'
-          : '<i class="fa-solid fa-file-invoice mr-2 text-amber-600"></i>Invoice Tagihan';
+        titleEl.textContent = lunas ? 'Kuitansi Pembayaran' : 'Invoice Tagihan Sewa';
+        titleEl.className = `font-bold text-xs uppercase tracking-wider ${lunas ? 'text-emerald-700' : 'text-amber-700'}`;
       }
+
+      const rows = [
+        { label: 'Sewa Kamar', val: Number(r.sewa || 0) },
+        { label: 'Laundry', val: Number(r.laundry || 0) },
+        { label: 'Air', val: Number(r.air || 0) },
+        { label: 'Perbaikan', val: Number(r.perbaikan || 0) },
+        { label: 'Biaya Lainnya', val: Number(r.lainnya || 0) }
+      ].filter(item => item.val > 0);
+
       const content = document.getElementById('detail-tagihan-content');
-      content.innerHTML = `
-        <div class="bg-[#fbf7ee] rounded-xl p-3 border border-amber-200/80 space-y-1 text-xs">
-          <div class="flex justify-between"><span class="text-slate-500">ID Tagihan</span><span class="font-mono font-bold text-[#0f2d5e]">${escapeHtml(t['ID Tagihan'])}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Penghuni</span><span class="font-bold text-[#0f2d5e]">${escapeHtml(t['Nama Penghuni'])} (${escapeHtml(t['No Kamar'])})</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Periode</span><span class="font-semibold">${escapeHtml(t['Bulan/Tahun'])}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Status</span><span class="font-bold ${lunas ? 'text-emerald-700' : 'text-rose-600'}">${escapeHtml(t['Status'])}</span></div>
-          ${t['Tanggal Bayar'] && t['Tanggal Bayar'] !== '-' ? `<div class="flex justify-between"><span class="text-slate-500">Tanggal Bayar</span><span class="font-semibold">${escapeHtml(t['Tanggal Bayar'])}</span></div>` : ''}
-        </div>
-        <div class="space-y-2 pt-1">
-          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Rincian Biaya</p>
-          <div class="flex justify-between"><span>Sewa Kamar</span><span class="font-semibold">${formatRupiah(r.sewa)}</span></div>
-          <div class="flex justify-between"><span>Laundry</span><span class="font-semibold">${formatRupiah(r.laundry)}</span></div>
-          <div class="flex justify-between"><span>Air</span><span class="font-semibold">${formatRupiah(r.air)}</span></div>
-          <div class="flex justify-between"><span>Perbaikan</span><span class="font-semibold">${formatRupiah(r.perbaikan)}</span></div>
-          <div class="flex justify-between"><span>Biaya Lainnya</span><span class="font-semibold">${formatRupiah(r.lainnya)}</span></div>
-        </div>
-        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 flex justify-between items-center mt-2">
-          <span class="text-xs font-bold text-[#0f2d5e]">Total Tagihan</span>
-          <span class="text-lg font-extrabold text-amber-700">${formatRupiah(t['Nominal'])}</span>
-        </div>
-        ${t['Bukti Bayar'] ? `<div class="pt-1 text-center"><a href="${escapeHtml(t['Bukti Bayar'])}" target="_blank" class="text-xs font-bold text-blue-600 underline"><i class="fa-solid fa-image mr-1"></i>Lihat Bukti Pembayaran</a></div>` : ''}
-      `;
+      if (content) {
+        content.innerHTML = `
+          <div class="grid grid-cols-2 gap-2 text-xs bg-[#fbf7ee] p-3 rounded-xl border border-amber-200/70">
+            <div><span class="text-slate-400 block">ID Tagihan</span><span class="font-bold font-mono text-[#0f2d5e]">${escapeHtml(t['ID Tagihan'])}</span></div>
+            <div><span class="text-slate-400 block">Status</span><span class="font-bold ${lunas ? 'text-emerald-700' : 'text-rose-600'}">${escapeHtml(t['Status'] || 'Belum Lunas')}</span></div>
+            <div><span class="text-slate-400 block">Nama Penghuni</span><span class="font-bold text-[#0f2d5e]">${escapeHtml(t['Nama Penghuni'] || '-')}</span></div>
+            <div><span class="text-slate-400 block">Kamar</span><span class="font-bold text-[#0f2d5e]">${escapeHtml(t['No Kamar'] || '-')}</span></div>
+            <div><span class="text-slate-400 block">Periode</span><span class="font-bold text-[#0f2d5e]">${escapeHtml(t['Bulan/Tahun'] || '-')}</span></div>
+            <div><span class="text-slate-400 block">Tgl Bayar</span><span class="font-bold text-[#0f2d5e]">${escapeHtml(t['Tanggal Bayar'] || '-')}</span></div>
+          </div>
+          <div class="divide-y divide-amber-100 border border-amber-200/70 rounded-xl overflow-hidden">
+            ${rows.map(item => `
+              <div class="flex justify-between items-center px-3 py-2 text-xs">
+                <span class="text-slate-600">${escapeHtml(item.label)}</span>
+                <span class="font-semibold text-[#0f2d5e]">${formatRupiah(item.val)}</span>
+              </div>
+            `).join('')}
+            <div class="flex justify-between items-center px-3 py-2.5 bg-amber-50 font-extrabold text-[#0f2d5e]">
+              <span class="text-xs uppercase">Total</span>
+              <span class="text-base text-amber-700">${formatRupiah(t['Nominal'])}</span>
+            </div>
+          </div>
+          <p class="text-[11px] text-center text-amber-800 bg-amber-50/70 border border-amber-200/70 rounded-lg py-2 px-3">
+            Pembayaran paling lambat tanggal 5 di setiap bulannya.
+          </p>
+        `;
+      }
+
       openModal('modal-detail-tagihan');
+    }
+
+    function printInvoiceModal() {
+      const card = document.getElementById('detail-tagihan-content');
+      const titleText = document.getElementById('detail-tagihan-title')?.textContent || 'Invoice Tagihan Sewa';
+      if (!card) return;
+      const id = window.currentDetailTagihanId || 'tagihan';
+      const printWin = window.open('', '_blank', 'width=520,height=720');
+      if (!printWin) {
+        showToast('Pop-up cetak diblokir browser. Izinkan pop-up lalu coba lagi.', 'error');
+        return;
+      }
+      printWin.document.write(`<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(titleText)} - ${escapeHtml(id)}</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <style>
+    @media print { body { background: #fff !important; padding: 0 !important; } .no-shadow { box-shadow: none !important; border: 1px solid #d1d5db !important; } }
+  </style>
+</head>
+<body class="bg-slate-100 p-6 font-sans">
+  <div class="max-w-md mx-auto bg-white rounded-2xl p-6 shadow border border-amber-300 space-y-4 no-shadow">
+    <div class="border-b border-amber-200 pb-3">
+      <img src="https://drive.google.com/thumbnail?id=1bfUoiXJT3zaqbh_nvNTzKsTxMzS0mgca&sz=w400" alt="Logo Griyo Eyang Uti" class="h-11 object-contain mb-1.5">
+      <p class="font-bold text-xs uppercase tracking-wider text-amber-700">${escapeHtml(titleText)}</p>
+    </div>
+    <div class="space-y-3 text-sm">${card.innerHTML}</div>
+  </div>
+  <script>
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        window.focus();
+        window.print();
+      }, 450);
+    });
+  <\/script>
+</body>
+</html>`);
+      printWin.document.close();
+    }
+
+    function downloadInvoiceModal() {
+      const card = document.getElementById('detail-tagihan-content');
+      const titleText = document.getElementById('detail-tagihan-title')?.textContent || 'Invoice Tagihan Sewa';
+      if (!card) return;
+      const id = window.currentDetailTagihanId || 'tagihan';
+      const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>${escapeHtml(titleText)} - ${escapeHtml(id)}</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-slate-100 p-6 font-sans">
+  <div class="max-w-md mx-auto bg-white rounded-2xl p-6 shadow border border-amber-300 space-y-4">
+    <div class="border-b border-amber-200 pb-3">
+      <img src="https://drive.google.com/thumbnail?id=1bfUoiXJT3zaqbh_nvNTzKsTxMzS0mgca&sz=w400" alt="Logo Griyo Eyang Uti" class="h-11 object-contain mb-1.5">
+      <p class="font-bold text-xs uppercase tracking-wider text-amber-700">${escapeHtml(titleText)}</p>
+    </div>
+    <div class="space-y-3 text-sm">${card.innerHTML}</div>
+  </div>
+</body>
+</html>`;
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${titleText.toLowerCase().replace(/\s+/g, '_')}_${id}.html`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('File ' + titleText + ' berhasil diunduh!', 'success');
     }
 
     async function uploadBuktiTagihan(idTagihan, input) {
@@ -1581,6 +1733,176 @@
         }
       };
       reader.readAsDataURL(file);
+    }
+
+    // ==================== PENGHUNI DATA & RENDER ====================
+    function toggleTagihanSaya(show) {
+      const el = document.getElementById('section-tagihan-saya');
+      if (!el) return;
+      if (show) {
+        el.classList.remove('hidden');
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    function scrollToTagihanSaya() {
+      toggleTagihanSaya(true);
+    }
+
+    function renderInfoAndTataTertib() {
+      const infoBox = document.getElementById('p-info-penting');
+      if (infoBox) {
+        infoBox.innerHTML = `
+          <p><i class="fa-solid fa-wifi mr-2 text-amber-600"></i><strong>WiFi Kos:</strong> Hubungi pengelola untuk password terbaru.</p>
+          <p><i class="fa-solid fa-calendar-check mr-2 text-amber-600"></i><strong>Jatuh Tempo:</strong> Setiap tanggal 5 setiap bulannya.</p>
+          <p><i class="fa-solid fa-phone mr-2 text-amber-600"></i><strong>Kontak Pengelola:</strong> 0812-3456-7890</p>
+        `;
+      }
+      const ttBox = document.getElementById('p-tata-tertib');
+      if (ttBox) {
+        const aturan = [
+          'Menjaga kebersihan, kerapihan, dan ketenangan lingkungan kos.',
+          'Tamu wajib melapor dan tidak diperkenankan menginap tanpa izin pengelola.',
+          'Pembayaran sewa kos dilakukan tepat waktu setiap bulan.',
+          'Matikan AC, lampu, dan keran air saat meninggalkan kamar.'
+        ];
+        ttBox.innerHTML = aturan.map(a => `<li>${escapeHtml(a)}</li>`).join('');
+      }
+    }
+
+    async function loadPenghuniData() {
+      if (!currentUser) return;
+      renderInfoAndTataTertib();
+      try {
+        const res = await callServer('getPenghuniDashboardData', currentUser.username, currentUser.kamar || '-');
+        if (!res || !res.success) {
+          showToast(res?.message || 'Gagal memuat data penghuni.', 'error');
+          return;
+        }
+
+        // Profil & Banner
+        applyProfilToUI(res.profil || {
+          'Nama Lengkap': currentUser.nama,
+          'No HP': currentUser.noHp
+        });
+
+        // Informasi Kamar
+        const k = res.infoKamar;
+        document.getElementById('p-kamar-no').textContent = 'Kamar ' + (k?.['No Kamar'] || currentUser.kamar || '-');
+        document.getElementById('p-kamar-fasilitas').textContent = k?.['Fasilitas'] || '-';
+        document.getElementById('p-kamar-harga').textContent = 'Harga Sewa: ' + formatRupiah(k?.['Harga Per Bulan'] || 0) + ' / bulan';
+
+        // Tagihan Saya
+        penghuniTagihanCache = res.tagihan || [];
+        const belumLunasCount = penghuniTagihanCache.filter(t => String(t['Status'] || '') !== 'Lunas').length;
+        document.getElementById('p-stat-tagihan').textContent = belumLunasCount > 0 ? `${belumLunasCount} Belum Lunas` : 'Lunas';
+        document.getElementById('p-stat-masuk').textContent = currentUser.tglMasuk || '-';
+
+        const listTagihanEl = document.getElementById('p-list-tagihan');
+        if (listTagihanEl) {
+          listTagihanEl.innerHTML = penghuniTagihanCache.length ? penghuniTagihanCache.map(t => {
+            const st = String(t['Status'] || 'Belum Lunas');
+            const lunas = st === 'Lunas';
+            const menunggu = st === 'Menunggu Verifikasi';
+            const badgeClass = lunas ? 'bg-emerald-100 text-emerald-700' : (menunggu ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700');
+            return `
+              <div class="p-4 rounded-xl bg-[#fbf7ee] border border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="font-bold text-[#0f2d5e]">${escapeHtml(t['Bulan/Tahun'])} <span class="text-xs font-mono text-slate-400 ml-1">#${escapeHtml(t['ID Tagihan'])}</span></div>
+                  <div class="text-sm font-extrabold text-amber-700 mt-0.5">${formatRupiah(t['Nominal'])}</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${escapeHtml(st)}</span>
+                  <button type="button" onclick="openDetailTagihan('${escapeHtml(t['ID Tagihan'])}', 'penghuni')"
+                    class="px-3 py-1.5 rounded-lg bg-[#0f2d5e] hover:bg-[#193d7a] text-white text-xs font-bold transition">
+                    <i class="fa-solid ${lunas ? 'fa-receipt' : 'fa-file-invoice'} mr-1"></i>${lunas ? 'Kuitansi' : 'Invoice'}
+                  </button>
+                  ${!lunas ? `
+                    <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
+                      <i class="fa-solid fa-upload mr-1"></i>Upload Bukti
+                      <input type="file" accept="image/*" class="hidden" onchange="uploadBuktiTagihan('${escapeHtml(t['ID Tagihan'])}', this)">
+                    </label>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }).join('') : '<p class="text-sm text-slate-400">Belum ada tagihan.</p>';
+        }
+
+        // Laporan / Keluhan Saya
+        const listPengaduan = res.pengaduan || [];
+        const aktifCount = listPengaduan.filter(p => String(p['Status'] || '') !== 'Selesai').length;
+        document.getElementById('p-stat-laporan').textContent = `${aktifCount} Aktif`;
+
+        const listPengaduanEl = document.getElementById('p-list-pengaduan');
+        if (listPengaduanEl) {
+          listPengaduanEl.innerHTML = listPengaduan.length ? listPengaduan.map(pg => {
+            const st = String(pg['Status'] || 'Menunggu');
+            const badge = st === 'Selesai' ? 'bg-emerald-100 text-emerald-700' : (st === 'Dikerjakan' || st === 'Diproses' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-800');
+            return `
+              <div class="p-3.5 rounded-xl bg-[#fbf7ee] border border-amber-200/80 flex justify-between items-start gap-3">
+                <div>
+                  <p class="text-xs text-slate-400">${escapeHtml(pg['Tanggal'] || '-')}</p>
+                  <p class="text-sm text-[#0f2d5e] font-medium mt-0.5">${escapeHtml(pg['Keluhan / Laporan'] || '-')}</p>
+                </div>
+                <span class="whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-bold ${badge}">${escapeHtml(st)}</span>
+              </div>
+            `;
+          }).join('') : '<p class="text-sm text-slate-400">Belum ada riwayat laporan.</p>';
+        }
+      } catch (err) {
+        showToast('Gagal memuat data penghuni: ' + err.message, 'error');
+      }
+    }
+
+    async function handleKirimPengaduan(e) {
+      e.preventDefault();
+      const input = document.getElementById('input-keluhan');
+      const keluhan = input?.value.trim();
+      if (!keluhan || !currentUser) return;
+      try {
+        const res = await callServer('kirimPengaduan', {
+          username: currentUser.username,
+          nama: currentUser.nama,
+          noKamar: currentUser.kamar || '-',
+          keluhan
+        });
+        showToast(res.message, res.success ? 'success' : 'error');
+        if (res.success) {
+          input.value = '';
+          loadPenghuniData();
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      }
+    }
+
+    async function handleResetPasswordProfil(e) {
+      e.preventDefault();
+      const lama = document.getElementById('pf-pass-lama')?.value || '';
+      const baru = document.getElementById('pf-pass-baru')?.value || '';
+      const konf = document.getElementById('pf-pass-konfirmasi')?.value || '';
+      if (baru !== konf) {
+        showToast('Konfirmasi password baru tidak cocok!', 'error');
+        return;
+      }
+      const btn = document.getElementById('btn-reset-pass');
+      if (btn) { btn.disabled = true; btn.textContent = 'Memproses...'; }
+      try {
+        const res = await callServer('resetPasswordPenghuni', currentUser.id, baru, lama);
+        showToast(res.message, res.success ? 'success' : 'error');
+        if (res.success) {
+          document.getElementById('pf-pass-lama').value = '';
+          document.getElementById('pf-pass-baru').value = '';
+          document.getElementById('pf-pass-konfirmasi').value = '';
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Ubah Password'; }
+      }
     }
 
     // ==================== AUTO RESTORE SESSION ====================
