@@ -177,6 +177,7 @@
             <thead class="bg-[#fbf7ee] text-[#0f2d5e] text-xs uppercase">
               <tr>
                 <th class="p-3 rounded-tl-xl">No Kamar</th>
+                <th class="p-3">Nama Kos</th>
                 <th class="p-3">Tipe</th>
                 <th class="p-3">Harga / Bulan</th>
                 <th class="p-3">Status</th>
@@ -194,19 +195,25 @@
       <section id="admin-tab-penghuni" class="hidden bg-white rounded-2xl p-5 border border-amber-200/70 shadow-sm space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-3">
           <h3 class="text-lg font-bold text-[#0f2d5e]"><i class="fa-solid fa-users mr-2 text-amber-600"></i>Daftar Penghuni</h3>
-          <button onclick="openModalTambahPenghuni()" class="px-4 py-2 rounded-xl bg-[#0f2d5e] text-white text-xs font-bold hover:bg-[#193d7a] transition">
-            <i class="fa-solid fa-plus mr-1"></i> Tambah Penghuni
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-penghuni-kos" onchange="renderAdminPenghuni()"
+              class="px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-xs font-semibold text-[#0f2d5e]">
+              <option value="">Semua Kos</option>
+            </select>
+            <button onclick="openModalTambahPenghuni()" class="px-4 py-2 rounded-xl bg-[#0f2d5e] text-white text-xs font-bold hover:bg-[#193d7a] transition">
+              <i class="fa-solid fa-plus mr-1"></i> Tambah Penghuni
+            </button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-[#fbf7ee] text-[#0f2d5e] text-xs uppercase">
+            <thead class="bg-[#fbf7ee] text-[#0f2d5e] text-xs uppercase whitespace-nowrap">
               <tr>
                 <th class="p-3 rounded-tl-xl">Nama Lengkap</th>
                 <th class="p-3">Username</th>
                 <th class="p-3">Nama Kos</th>
                 <th class="p-3">No Kamar</th>
-                <th class="p-3">No HP / WA</th>
+                <th class="p-3">No HP</th>
                 <th class="p-3">Tanggal Masuk</th>
                 <th class="p-3 rounded-tr-xl text-right">Aksi</th>
               </tr>
@@ -220,19 +227,25 @@
       <section id="admin-tab-tagihan" class="hidden bg-white rounded-2xl p-5 border border-amber-200/70 shadow-sm space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-3">
           <h3 class="text-lg font-bold text-[#0f2d5e]"><i class="fa-solid fa-file-invoice-dollar mr-2 text-amber-600"></i>Daftar Tagihan Sewa</h3>
-          <div class="flex flex-wrap gap-2 items-center">
-            <input type="text" id="filter-tagihan-search" oninput="renderAdminTagihan()" placeholder="Cari nama / kamar..."
-              class="px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="filter-tagihan-search" type="text" oninput="renderAdminTagihan()" placeholder="Cari nama / kamar..."
+              class="px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-xs font-semibold text-[#0f2d5e]">
             <select id="filter-tagihan-bulan" onchange="renderAdminTagihan()"
               class="px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-xs font-semibold text-[#0f2d5e]">
               <option value="">Semua Bulan / Tahun</option>
             </select>
-            <button type="button" onclick="exportTagihanExcel()"
-              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1.5">
-              <i class="fa-solid fa-file-excel"></i> Export Excel
+            <select id="filter-tagihan-status" onchange="renderAdminTagihan()"
+              class="px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-xs font-semibold text-[#0f2d5e]">
+              <option value="">Semua Status</option>
+              <option value="Lunas">Lunas</option>
+              <option value="Belum Lunas">Belum Lunas</option>
+              <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+            </select>
+            <button onclick="exportTagihanExcel()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition">
+              <i class="fa-solid fa-file-excel mr-1"></i> Export
             </button>
             <button onclick="openModalTambahTagihan()" class="px-4 py-2 rounded-xl bg-[#0f2d5e] text-white text-xs font-bold hover:bg-[#193d7a] transition">
-              <i class="fa-solid fa-plus mr-1"></i> Buat Tagihan
+              <i class="fa-solid fa-plus mr-1"></i> Tambah Tagihan
             </button>
           </div>
         </div>
@@ -255,257 +268,24 @@
         </div>
       </section>
 
-      <!-- TAB: PENGADUAN / KELUHAN -->
+      <!-- TAB: LAPORAN / KELUHAN -->
       <section id="admin-tab-pengaduan" class="hidden bg-white rounded-2xl p-5 border border-amber-200/70 shadow-sm space-y-4">
-        <h3 class="text-lg font-bold text-[#0f2d5e]"><i class="fa-solid fa-screwdriver-wrench mr-2 text-amber-600"></i>Laporan & Keluhan Penghuni</h3>
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <h3 class="text-lg font-bold text-[#0f2d5e]"><i class="fa-solid fa-screwdriver-wrench mr-2 text-amber-600"></i>Laporan & Keluhan Penghuni</h3>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-[#fbf7ee] text-[#0f2d5e] text-xs uppercase">
+            <thead class="bg-[#fbf7ee] text-[#0f2d5e] text-xs uppercase whitespace-nowrap">
               <tr>
                 <th class="p-3 rounded-tl-xl">Tanggal</th>
-                <th class="p-3">Penghuni / Kamar</th>
+                <th class="p-3">Penghuni</th>
                 <th class="p-3">Keluhan / Laporan</th>
                 <th class="p-3">Status</th>
-                <th class="p-3 rounded-tr-xl text-right">Ubah Status</th>
+                <th class="p-3 rounded-tr-xl text-right">Aksi</th>
               </tr>
             </thead>
             <tbody id="table-admin-pengaduan" class="divide-y divide-amber-100"></tbody>
           </table>
-        </div>
-      </section>
-    </main>
-
-    <!-- ================================================================= -->
-    <!-- DASHBOARD PENGHUNI -->
-    <!-- ================================================================= -->
-    <main id="view-penghuni" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-5 fade-in">
-      <!-- NAV TAB PENGHUNI -->
-      <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl shadow-sm border border-amber-200/60">
-        <button onclick="switchPenghuniTab('beranda')" id="p-tab-btn-beranda" class="nav-tab active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#0f2d5e] hover:bg-amber-50 transition">
-          <i class="fa-solid fa-house mr-1.5"></i>Halaman Utama
-        </button>
-        <button onclick="switchPenghuniTab('laporan')" id="p-tab-btn-laporan" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#0f2d5e] hover:bg-amber-50 transition">
-          <i class="fa-solid fa-screwdriver-wrench mr-1.5"></i>Laporan / Keluhan
-        </button>
-        <button onclick="switchPenghuniTab('profil')" id="p-tab-btn-profil" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#0f2d5e] hover:bg-amber-50 transition">
-          <i class="fa-solid fa-id-card mr-1.5"></i>Profil Saya
-        </button>
-        <button onclick="switchPenghuniTab('tentang')" id="p-tab-btn-tentang" class="nav-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-[#0f2d5e] hover:bg-amber-50 transition">
-          <i class="fa-solid fa-circle-info mr-1.5"></i>Tentang Kami
-        </button>
-      </div>
-
-      <!-- TAB PENGHUNI: BERANDA -->
-      <section id="p-tab-beranda" class="space-y-4">
-        <div class="bg-gradient-to-r from-[#091b3a] to-[#1a3e7a] text-white rounded-3xl p-6 shadow-lg flex flex-wrap items-center justify-between gap-4">
-          <div class="flex items-center gap-4">
-            <img id="p-banner-avatar" src="https://placehold.co/80x80/e2e8f0/0f2d5e?text=User" onerror="this.src='https://placehold.co/80x80/e2e8f0/0f2d5e?text=User'"
-              class="w-16 h-16 rounded-2xl object-cover border-2 border-amber-400 shadow">
-            <div>
-              <p class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Selamat Datang di Griyo Eyang Uti</p>
-              <h2 id="p-banner-nama" class="text-xl sm:text-2xl font-extrabold">-</h2>
-              <p id="p-banner-user" class="text-xs text-blue-200">@-</p>
-            </div>
-          </div>
-          <div class="w-full sm:w-auto bg-white/10 backdrop-blur rounded-2xl px-4 py-3 text-xs grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5 border border-white/15">
-            <div><span class="text-amber-300 font-bold block">NIK</span><span id="p-banner-nik" class="break-all">-</span></div>
-            <div><span class="text-amber-300 font-bold block">NO. HP / WA</span><span id="p-banner-hp" class="break-all">-</span></div>
-            <div><span class="text-amber-300 font-bold block">EMAIL</span><span id="p-banner-email" class="break-all">-</span></div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div onclick="scrollToTagihanSaya()" role="button" tabindex="0"
-            class="bg-white rounded-2xl p-4 border border-amber-200/70 shadow-sm cursor-pointer hover:border-amber-400 hover:shadow-md transition group">
-            <div class="flex items-center justify-between">
-              <p class="text-xs font-bold uppercase text-slate-400">Status Tagihan</p>
-              <i class="fa-solid fa-file-invoice-dollar text-amber-600 bg-amber-50 p-2 rounded-xl group-hover:bg-amber-100 transition"></i>
-            </div>
-            <p id="p-stat-tagihan" class="text-xl font-extrabold text-[#0f2d5e] mt-1">-</p>
-            <p class="text-xs font-semibold text-amber-700 mt-1.5 group-hover:underline">Lihat Tagihan Saya <i class="fa-solid fa-arrow-right ml-1"></i></p>
-          </div>
-          <div class="bg-white rounded-2xl p-4 border border-amber-200/70 shadow-sm">
-            <p class="text-xs font-bold uppercase text-slate-400">Laporan Aktif</p>
-            <p id="p-stat-laporan" class="text-xl font-extrabold text-[#0f2d5e] mt-1">-</p>
-          </div>
-          <div class="bg-white rounded-2xl p-4 border border-amber-200/70 shadow-sm">
-            <p class="text-xs font-bold uppercase text-slate-400">Tanggal Masuk</p>
-            <p id="p-stat-masuk" class="text-xl font-extrabold text-[#0f2d5e] mt-1">-</p>
-          </div>
-        </div>
-
-        <!-- TAGIHAN SAYA -->
-        <div id="section-tagihan-saya" class="hidden bg-white rounded-2xl p-5 border border-amber-200/70 shadow-sm scroll-mt-24 transition-all duration-300">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="font-bold text-[#0f2d5e]"><i class="fa-solid fa-receipt text-amber-600 mr-2"></i>Tagihan Saya</h3>
-            <button type="button" onclick="toggleTagihanSaya(false)" class="text-xs font-semibold text-slate-500 hover:text-rose-600 transition">
-              <i class="fa-solid fa-xmark mr-1"></i>Tutup
-            </button>
-          </div>
-          <div id="p-list-tagihan" class="space-y-3"></div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-white rounded-2xl p-5 border border-amber-200/70 shadow-sm">
-            <h3 class="font-bold text-[#0f2d5e] mb-2"><i class="fa-solid fa-bed text-amber-600 mr-2"></i>Informasi Kamar</h3>
-            <p id="p-kamar-no" class="text-lg font-extrabold text-[#0f2d5e]">Kamar -</p>
-            <p id="p-kamar-fasilitas" class="text-sm text-slate-500 mt-1">-</p>
-            <p id="p-kamar-harga" class="text-sm font-bold text-amber-700 mt-2">Harga Sewa: Rp 0 / bulan</p>
-          </div>
-          <div class="bg-white rounded-2xl p-5 border border-amber-200/70 shadow-sm">
-            <h3 class="font-bold text-[#0f2d5e] mb-2"><i class="fa-solid fa-wifi text-amber-600 mr-2"></i>Info Penting & Kontak</h3>
-            <div id="p-info-penting" class="text-sm text-slate-600 space-y-2"></div>
-          </div>
-        </div>
-
-        <!-- TATA TERTIB KOS -->
-        <div class="bg-white rounded-2xl p-5 border border-amber-200/70 shadow-sm">
-          <h3 class="font-bold text-[#0f2d5e] mb-3"><i class="fa-solid fa-list-check text-amber-600 mr-2"></i>Tata Tertib Kos</h3>
-          <ul id="p-tata-tertib" class="space-y-2 text-sm text-slate-600 list-disc pl-5"></ul>
-        </div>
-      </section>
-
-      <!-- TAB PENGHUNI: LAPORAN / KELUHAN -->
-      <section id="p-tab-laporan" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl p-5 border border-amber-200/70 shadow-sm">
-          <h3 class="font-bold text-[#0f2d5e] mb-3"><i class="fa-solid fa-paper-plane text-amber-600 mr-2"></i>Kirim Laporan / Keluhan</h3>
-          <form onsubmit="handleKirimPengaduan(event)" class="space-y-3">
-            <textarea id="input-keluhan" required rows="3" placeholder="Tuliskan kendala atau keluhan di kamar Anda..."
-              class="w-full p-3 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></textarea>
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0f2d5e] text-white text-sm font-bold hover:bg-[#193d7a] transition">
-              Kirim Laporan
-            </button>
-          </form>
-        </div>
-        <div class="bg-white rounded-2xl p-5 border border-amber-200/70 shadow-sm">
-          <h3 class="font-bold text-[#0f2d5e] mb-3"><i class="fa-solid fa-clock-rotate-left text-amber-600 mr-2"></i>Riwayat Laporan Saya</h3>
-          <div id="p-list-pengaduan" class="space-y-3"></div>
-        </div>
-      </section>
-
-      <!-- TAB PENGHUNI: PROFIL SAYA -->
-      <section id="p-tab-profil" class="hidden space-y-4">
-        <form onsubmit="handleSimpanProfil(event)" class="bg-white rounded-2xl p-5 sm:p-6 border border-amber-200/70 shadow-sm space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-amber-200 pb-4">
-            <h3 class="font-bold text-lg text-[#0f2d5e]"><i class="fa-solid fa-id-card text-amber-600 mr-2"></i>Profil Lengkap Penghuni</h3>
-            <!-- Foto Profil dipindahkan ke kanan atas menggantikan tulisan "Tersimpan di Google Drive" -->
-            <div class="flex items-center gap-3 bg-[#fbf7ee] p-2.5 rounded-xl border border-amber-200">
-              <img id="preview-pf-profil" src="https://placehold.co/150x150/e2e8f0/64748b?text=Profil" class="w-14 h-14 rounded-xl object-cover border border-amber-300 shadow-sm">
-              <div class="space-y-1">
-                <p class="text-xs font-bold text-[#0f2d5e]">Foto Profil</p>
-                <input type="file" accept="image/*" onchange="previewProfilImage(this, 'preview-pf-profil', 'fotoProfil')" class="text-[11px] w-44">
-              </div>
-            </div>
-          </div>
-
-          <!-- DATA PRIBADI -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div><label class="text-xs font-semibold text-[#0f2d5e]">Nama Lengkap</label><input id="pf-nama" type="text" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
-            <div><label class="text-xs font-semibold text-[#0f2d5e]">NIK</label><input id="pf-nik" type="text" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
-            <div><label class="text-xs font-semibold text-[#0f2d5e]">Tempat Lahir</label><input id="pf-tempat-lahir" type="text" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
-            <div><label class="text-xs font-semibold text-[#0f2d5e]">Tanggal Lahir</label><input id="pf-tgl-lahir" type="date" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
-            <div><label class="text-xs font-semibold text-[#0f2d5e]">Pekerjaan / Instansi</label><input id="pf-pekerjaan" type="text" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
-            <div><label class="text-xs font-semibold text-[#0f2d5e]">No HP / WhatsApp</label><input id="pf-hp" type="text" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
-            <div><label class="text-xs font-semibold text-[#0f2d5e]">Email</label><input id="pf-email" type="email" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
-            <div class="md:col-span-2"><label class="text-xs font-semibold text-[#0f2d5e]">Alamat Sesuai KTP</label><textarea id="pf-alamat" rows="2" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></textarea></div>
-            <!-- Foto KTP dipindahkan ke bawah Alamat Sesuai KTP -->
-            <div class="md:col-span-2">
-              <div class="p-3 bg-[#fbf7ee] rounded-xl border border-amber-200 flex flex-wrap sm:flex-nowrap items-center gap-4">
-                <img id="preview-pf-ktp" src="https://placehold.co/150x100/e2e8f0/64748b?text=KTP" class="w-40 h-24 rounded-xl object-cover border border-amber-300 bg-white">
-                <div class="space-y-1.5 flex-1">
-                  <p class="text-xs font-bold text-[#0f2d5e]">Foto KTP <span class="font-normal text-slate-500">(Maks 5 MB)</span></p>
-                  <input type="file" accept="image/*" onchange="previewProfilImage(this, 'preview-pf-ktp', 'fotoKtp')" class="text-xs w-full">
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- KONTAK DARURAT -->
-          <div>
-            <h4 class="font-bold text-sm text-[#0f2d5e] mb-2 border-b border-amber-100 pb-1">Kontak Darurat</h4>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div><label class="text-xs font-semibold text-[#0f2d5e]">Nama Kontak</label><input id="pf-darurat-nama" type="text" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
-              <div><label class="text-xs font-semibold text-[#0f2d5e]">Hubungan</label><input id="pf-darurat-hubungan" type="text" placeholder="Orang Tua / Saudara" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
-              <div><label class="text-xs font-semibold text-[#0f2d5e]">No HP Darurat</label><input id="pf-darurat-hp" type="text" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
-            </div>
-          </div>
-
-          <!-- INFORMASI KENDARAAN (HANYA BISA PILIH 1) -->
-          <div>
-            <h4 class="font-bold text-sm text-[#0f2d5e] mb-2 border-b border-amber-100 pb-1">Informasi Kendaraan</h4>
-            <div class="flex flex-wrap gap-4 mb-3">
-              <label class="inline-flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" name="pf-kendaraan" value="Motor" onchange="handleKendaraanCheckbox(this)" class="rounded"> Motor</label>
-              <label class="inline-flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" name="pf-kendaraan" value="Mobil" onchange="handleKendaraanCheckbox(this)" class="rounded"> Mobil</label>
-              <label class="inline-flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" name="pf-kendaraan" value="Tidak Ada" onchange="handleKendaraanCheckbox(this)" class="rounded"> Tidak Ada</label>
-            </div>
-            <div id="pf-kendaraan-detail-wrap" class="space-y-4">
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div><label class="text-xs font-semibold text-[#0f2d5e]">Merek & Warna</label><input id="pf-kend-merek" type="text" placeholder="Honda Beat Hitam" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
-                <div><label class="text-xs font-semibold text-[#0f2d5e]">Nomor Polisi</label><input id="pf-kend-nopol" type="text" placeholder="B 1234 XYZ" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
-              </div>
-              <div class="p-3 bg-[#fbf7ee] rounded-xl border border-amber-200 flex flex-wrap sm:flex-nowrap items-center gap-4">
-                <img id="preview-pf-kendaraan" src="https://placehold.co/150x100/e2e8f0/64748b?text=Kendaraan" class="w-40 h-24 rounded-xl object-cover border border-amber-300 bg-white">
-                <div class="space-y-1.5 flex-1">
-                  <p class="text-xs font-bold text-[#0f2d5e]">Foto Kendaraan <span class="font-normal text-slate-500">(Maks 5 MB)</span></p>
-                  <input type="file" accept="image/*" onchange="previewProfilImage(this, 'preview-pf-kendaraan', 'fotoKendaraan')" class="text-xs w-full">
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <button type="submit" id="btn-simpan-profil" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-[#0f2d5e] text-white font-bold text-sm hover:bg-[#193d7a] transition">
-            <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Profil & Foto
-          </button>
-        </form>
-
-        <!-- RESET / GANTI PASSWORD -->
-        <form onsubmit="handleResetPasswordProfil(event)" class="bg-white rounded-2xl p-5 sm:p-6 border border-amber-200/70 shadow-sm space-y-4">
-          <h3 class="font-bold text-lg text-[#0f2d5e] border-b border-amber-200 pb-2"><i class="fa-solid fa-key text-amber-600 mr-2"></i>Ganti / Reset Password</h3>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label class="text-xs font-semibold text-[#0f2d5e]">Password Lama</label>
-              <div class="relative mt-1">
-                <input id="pf-pass-lama" type="password" required class="w-full px-3 py-2 pr-10 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm">
-                <button type="button" onclick="togglePasswordVisibility('pf-pass-lama', this)" class="absolute right-2.5 top-2 text-slate-400 hover:text-[#0f2d5e]"><i class="fa-regular fa-eye"></i></button>
-              </div>
-            </div>
-            <div>
-              <label class="text-xs font-semibold text-[#0f2d5e]">Password Baru</label>
-              <div class="relative mt-1">
-                <input id="pf-pass-baru" type="password" required minlength="3" class="w-full px-3 py-2 pr-10 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm">
-                <button type="button" onclick="togglePasswordVisibility('pf-pass-baru', this)" class="absolute right-2.5 top-2 text-slate-400 hover:text-[#0f2d5e]"><i class="fa-regular fa-eye"></i></button>
-              </div>
-            </div>
-            <div>
-              <label class="text-xs font-semibold text-[#0f2d5e]">Konfirmasi Password Baru</label>
-              <div class="relative mt-1">
-                <input id="pf-pass-konfirmasi" type="password" required minlength="3" class="w-full px-3 py-2 pr-10 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm">
-                <button type="button" onclick="togglePasswordVisibility('pf-pass-konfirmasi', this)" class="absolute right-2.5 top-2 text-slate-400 hover:text-[#0f2d5e]"><i class="fa-regular fa-eye"></i></button>
-              </div>
-            </div>
-          </div>
-          <button type="submit" id="btn-reset-pass" class="px-5 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-sm hover:bg-amber-700 transition">
-            Ubah Password
-          </button>
-        </form>
-      </section>
-
-      <!-- TAB PENGHUNI: TENTANG KAMI -->
-      <section id="p-tab-tentang" class="hidden space-y-4">
-        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-amber-200/70 shadow-sm text-center space-y-4">
-          <h3 class="font-bold text-lg text-[#0f2d5e] border-b border-amber-200 pb-2 text-left">
-            <i class="fa-solid fa-circle-info text-amber-600 mr-2"></i>Tentang Kami
-          </h3>
-          <img src="https://drive.google.com/thumbnail?id=1oV0QbbHmIHBHJtUmdRvI5zZ6jl-EO9TI&sz=w1000"
-            onerror="this.src='https://placehold.co/800x450/fbf7ee/0f2d5e?text=Griyo+Eyang+Uti'"
-            alt="Tentang Griyo Eyang Uti"
-            class="w-full max-w-3xl mx-auto rounded-2xl border border-amber-200 shadow-sm object-contain">
-          <div class="pt-2">
-            <button type="button" onclick="switchPenghuniTab('beranda')"
-              class="px-6 py-2.5 rounded-xl bg-[#0f2d5e] text-white font-bold text-sm hover:bg-[#193d7a] transition">
-              Tutup
-            </button>
-          </div>
         </div>
       </section>
     </main>
@@ -738,105 +518,122 @@
     </div>
   </div>
 
+  <!-- MODAL TAMBAH TAGIHAN -->
+  <div id="modal-tambah-tagihan" class="fixed inset-0 bg-[#091b3a]/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-[#fffdf7] rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in border border-amber-400/40 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-amber-200/70">
+        <h3 class="font-bold text-lg text-[#0f2d5e]"><i class="fa-solid fa-file-circle-plus mr-2 text-amber-600"></i>Tambah Tagihan Baru</h3>
+        <button type="button" onclick="closeModal('modal-tambah-tagihan')" class="text-slate-400 hover:text-[#0f2d5e] transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <form onsubmit="handleTambahTagihan(event)" class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-[#0f2d5e]">Pilih Penghuni</label>
+          <select id="ttag-nama" required onchange="autoFillTagihanFromSelect()" class="w-full px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm mt-1">
+            <option value="">-- Pilih Penghuni --</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-[#0f2d5e]">Username</label>
+            <input type="text" id="ttag-username" readonly class="w-full px-3 py-2 bg-slate-100 border border-amber-200 rounded-xl text-sm mt-1 text-slate-600">
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-[#0f2d5e]">No Kamar</label>
+            <input type="text" id="ttag-kamar" readonly class="w-full px-3 py-2 bg-slate-100 border border-amber-200 rounded-xl text-sm mt-1 text-slate-600">
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-[#0f2d5e]">Bulan / Tahun</label>
+          <input type="text" id="ttag-bulan" required placeholder="cth: Januari 2027" class="w-full px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm mt-1">
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div><label class="text-xs font-semibold text-[#0f2d5e]">Sewa Kamar (Rp)</label><input type="number" id="ttag-sewa" value="0" oninput="hitungTotalTagihan()" class="w-full px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm mt-1"></div>
+          <div><label class="text-xs font-semibold text-[#0f2d5e]">Laundry (Rp)</label><input type="number" id="ttag-laundry" value="0" oninput="hitungTotalTagihan()" class="w-full px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm mt-1"></div>
+          <div><label class="text-xs font-semibold text-[#0f2d5e]">Air (Rp)</label><input type="number" id="ttag-air" value="0" oninput="hitungTotalTagihan()" class="w-full px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm mt-1"></div>
+          <div><label class="text-xs font-semibold text-[#0f2d5e]">Perbaikan (Rp)</label><input type="number" id="ttag-perbaikan" value="0" oninput="hitungTotalTagihan()" class="w-full px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm mt-1"></div>
+          <div class="col-span-2"><label class="text-xs font-semibold text-[#0f2d5e]">Biaya Lainnya (Rp)</label><input type="number" id="ttag-lainnya" value="0" oninput="hitungTotalTagihan()" class="w-full px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm mt-1"></div>
+        </div>
+        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 flex justify-between items-center">
+          <span class="text-xs font-bold text-[#0f2d5e]">Total Tagihan</span>
+          <span id="ttag-total-display" class="text-lg font-extrabold text-amber-700">Rp 0</span>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0f2d5e] text-white font-bold text-sm hover:bg-[#193d7a] transition">Simpan Tagihan</button>
+      </form>
+    </div>
+  </div>
+
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT -->
+  <!-- JAVASCRIPT UTAMA -->
   <!-- ===================================================================== -->
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycby9dfRAS0PXh-m3p2sbAMa1-A5e_Wpp95PhfZys35-a1MGoMvLs__gsPx7nRA8lmU4e/exec';
-    const SESSION_KEY = 'geu_session_user_v1';
-    const TOKEN_KEY = 'geu_session_token_v1';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzEzU8RCKl_Z-9Lag8xZH5C3VkyywREQhCDu_aprlfdbi8y42sWZjLwySGI9AvMbiwx/exec';
+    const SESSION_KEY = 'geu_session_user';
+    const TOKEN_KEY = 'geu_session_token';
+    const IDLE_LIMIT_MS = 60 * 1000; // 1 menit tidak ada aktivitas
 
     let currentUser = null;
     let adminDataCache = null;
     let penghuniTagihanCache = [];
     let selectedKosIdFilter = '';
     let selectedKosNamaFilter = '';
-    let profilImagesDraft = { fotoProfil: '', fotoKtp: '', fotoKendaraan: '' };
-
-    // Auto-logout jika tidak ada aktivitas selama 1 menit (60.000 ms)
-    const IDLE_TIMEOUT_MS = 60 * 1000;
     let idleTimer = null;
+    const profilImagesDraft = { fotoProfil: '', fotoKtp: '', fotoKendaraan: '' };
 
-    function resetIdleTimer() {
-      if (idleTimer) clearTimeout(idleTimer);
-      if (!currentUser) return;
-      idleTimer = setTimeout(() => {
-        if (!currentUser) return;
-        showToast('Sesi berakhir karena 1 menit tidak ada aktivitas. Silakan login ulang.', 'error');
-        confirmLogout();
-      }, IDLE_TIMEOUT_MS);
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    function stopIdleTimer() {
-      if (idleTimer) {
-        clearTimeout(idleTimer);
-        idleTimer = null;
-      }
+    function formatRupiah(num) {
+      const n = Number(num || 0);
+      return 'Rp ' + n.toLocaleString('id-ID');
     }
 
     function normalizeDriveImageUrl(url) {
-      const val = String(url || '').trim();
-      if (!val || val.startsWith('data:image')) return val;
-      const match = val.match(/[?&]id=([a-zA-Z0-9_-]+)/) || val.match(/\/d\/([a-zA-Z0-9_-]+)/);
-      if (match && match[1]) {
-        return `https://lh3.googleusercontent.com/d/${match[1]}=w1000`;
-      }
-      return val;
+      const s = String(url || '').trim();
+      if (!s) return '';
+      if (s.startsWith('data:image')) return s;
+      const m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m ? `https://lh3.googleusercontent.com/d/${m[1]}=w1000` : s;
     }
 
-    function setImgWithDriveFallback(imgEl, url, fallbackPlaceholder) {
+    function setImgWithDriveFallback(imgEl, src, fallback) {
       if (!imgEl) return;
-      const raw = String(url || '').trim();
-      if (!raw) {
-        imgEl.src = fallbackPlaceholder;
-        return;
-      }
-      if (raw.startsWith('data:image')) {
-        imgEl.onerror = null;
-        imgEl.src = raw;
-        return;
-      }
-      const match = raw.match(/[?&]id=([a-zA-Z0-9_-]+)/) || raw.match(/\/d\/([a-zA-Z0-9_-]+)/);
-      const id = match ? match[1] : '';
-      const primary = id ? `https://lh3.googleusercontent.com/d/${id}=w1000` : raw;
-      const secondary = id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1000` : fallbackPlaceholder;
-      imgEl.referrerPolicy = 'no-referrer';
-      imgEl.onerror = function() {
-        if (this.dataset.triedFallback !== '1' && secondary && secondary !== this.src) {
-          this.dataset.triedFallback = '1';
-          this.src = secondary;
-        } else {
-          this.onerror = null;
-          this.src = fallbackPlaceholder;
-        }
-      };
-      imgEl.dataset.triedFallback = '0';
-      imgEl.src = primary;
+      imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = fallback; };
+      imgEl.src = src || fallback;
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-    function formatRupiah(n) {
-      return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-    }
     function showToast(msg, type = 'info') {
-      const box = document.getElementById('toast-container');
-      const colors = { success: 'bg-emerald-600', error: 'bg-rose-600', info: 'bg-[#0f2d5e]' };
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-[#0f2d5e] text-white'
+      };
       const el = document.createElement('div');
-      el.className = `${colors[type] || colors.info} text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg pointer-events-auto fade-in`;
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-bold fade-in ${colors[type] || colors.info}`;
       el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3500);
     }
+
     function openModal(id) {
       const el = document.getElementById(id);
       if (el) { el.classList.remove('hidden'); el.classList.add('flex'); }
     }
+
     function closeModal(id) {
       const el = document.getElementById(id);
       if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
     }
+
+    function openModalLogout() { openModal('modal-logout'); }
+
     function togglePasswordVisibility(inputId, btn) {
       const input = document.getElementById(inputId);
       if (!input) return;
@@ -845,43 +642,51 @@
       btn.innerHTML = isPass ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
     }
 
-    // ==================== SERVER CALL ====================
-    async function callServer(action, ...args) {
-      const token = localStorage.getItem(TOKEN_KEY) || '';
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        cache: 'no-store',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, args, token })
-      });
-      if (!res.ok) {
-        throw new Error('HTTP ' + res.status + ' - Cek deployment Web App Apps Script.');
-      }
-      return await res.json();
+    function resetIdleTimer() {
+      if (!currentUser) return;
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        showToast('Sesi berakhir karena tidak ada aktivitas selama 1 menit. Silakan login ulang.', 'info');
+        confirmLogout();
+      }, IDLE_LIMIT_MS);
     }
 
-    // ==================== LOGIN / LOGOUT ====================
+    async function callServer(action, ...args) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        return new Promise((resolve, reject) => {
+          google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(reject)[action](...args);
+        });
+      }
+      const token = localStorage.getItem(TOKEN_KEY) || '';
+      const resp = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action, args, token })
+      });
+      return await resp.json();
+    }
+
     async function handleLogin(e) {
       e.preventDefault();
+      const btn = document.getElementById('btn-login');
       const errBox = document.getElementById('login-error');
       const errText = document.getElementById('login-error-text');
-      const btn = document.getElementById('btn-login');
       errBox.classList.add('hidden');
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
-
       try {
-        const username = document.getElementById('login-username').value.trim();
-        const password = document.getElementById('login-password').value;
-        const res = await callServer('loginUser', username, password);
+        const res = await callServer(
+          'loginUser',
+          document.getElementById('login-username').value.trim(),
+          document.getElementById('login-password').value
+        );
         if (res && res.success) {
-          currentUser = res.user;
+          if (res.token) localStorage.setItem(TOKEN_KEY, res.token);
           localStorage.setItem(SESSION_KEY, JSON.stringify(res.user));
-          localStorage.setItem(TOKEN_KEY, res.token || '');
           showAppForUser(res.user);
         } else {
-          errText.textContent = (res && res.message) || 'Username atau password salah.';
+          errText.textContent = res?.message || 'Login gagal.';
           errBox.classList.remove('hidden');
         }
       } catch (err) {
@@ -898,62 +703,66 @@
       document.getElementById('page-login').classList.add('hidden');
       document.getElementById('page-app').classList.remove('hidden');
       document.getElementById('header-user-name').textContent = user.nama || user.username;
-      const role = String(user.role || '').toLowerCase();
-      if (role === 'pemilik' || role === 'admin') {
-        document.getElementById('header-role-badge').textContent = 'Dashboard Pemilik / Admin';
-        document.getElementById('header-user-sub').textContent = 'Administrator';
-        document.getElementById('view-admin').classList.remove('hidden');
-        document.getElementById('view-penghuni').classList.add('hidden');
-        switchAdminTab('kos');
+      const isAdmin = String(user.role || '').toLowerCase() === 'pemilik' || String(user.role || '').toLowerCase() === 'admin';
+      document.getElementById('header-role-badge').textContent = isAdmin ? 'Portal Admin / Pemilik' : 'Portal Penghuni';
+      document.getElementById('header-user-sub').textContent = isAdmin ? 'Administrator' : ('Kamar ' + (user.kamar || '-'));
+
+      const viewAdmin = document.getElementById('view-admin');
+      const viewPenghuni = document.getElementById('view-penghuni');
+      if (isAdmin) {
+        if (viewAdmin) viewAdmin.classList.remove('hidden');
+        if (viewPenghuni) viewPenghuni.classList.add('hidden');
         loadAdminData();
       } else {
-        document.getElementById('header-role-badge').textContent = 'Portal Penghuni';
-        document.getElementById('header-user-sub').textContent = 'Kamar ' + (user.kamar || '-');
-        document.getElementById('view-penghuni').classList.remove('hidden');
-        document.getElementById('view-admin').classList.add('hidden');
-        switchPenghuniTab('beranda');
+        if (viewAdmin) viewAdmin.classList.add('hidden');
+        if (viewPenghuni) viewPenghuni.classList.remove('hidden');
         loadPenghuniData();
       }
       resetIdleTimer();
     }
 
-    function openModalLogout() { openModal('modal-logout'); }
     function confirmLogout() {
-      stopIdleTimer();
       closeModal('modal-logout');
+      clearTimeout(idleTimer);
+      currentUser = null;
       localStorage.removeItem(SESSION_KEY);
       localStorage.removeItem(TOKEN_KEY);
-      currentUser = null;
       document.getElementById('page-app').classList.add('hidden');
       document.getElementById('page-login').classList.remove('hidden');
-      document.getElementById('login-password').value = '';
     }
 
-    // ==================== NAVIGATION TABS ====================
-    function switchAdminTab(tab) {
+    function switchAdminTab(tabName) {
       ['kos', 'kamar', 'penghuni', 'tagihan', 'pengaduan'].forEach(t => {
-        document.getElementById('admin-tab-' + t)?.classList.toggle('hidden', t !== tab);
-        document.getElementById('admin-tab-btn-' + t)?.classList.toggle('active', t === tab);
-      });
-    }
-    function switchPenghuniTab(tab) {
-      ['beranda', 'laporan', 'profil', 'tentang'].forEach(t => {
-        document.getElementById('p-tab-' + t)?.classList.toggle('hidden', t !== tab);
-        document.getElementById('p-tab-btn-' + t)?.classList.toggle('active', t === tab);
+        const sec = document.getElementById('admin-tab-' + t);
+        const btn = document.getElementById('admin-tab-btn-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tabName);
+        if (btn) btn.classList.toggle('active', t === tabName);
       });
     }
 
-    // ==================== ADMIN DATA & RENDER ====================
+    function switchPenghuniTab(tabName) {
+      ['beranda', 'profil', 'pengaduan'].forEach(t => {
+        const sec = document.getElementById('penghuni-tab-' + t);
+        const btn = document.getElementById('penghuni-tab-btn-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tabName);
+        if (btn) btn.classList.toggle('active', t === tabName);
+      });
+    }
+
     async function loadAdminData() {
       try {
         const res = await callServer('getAdminDashboardData');
-        if (!res || !res.success) { showToast(res?.message || 'Gagal memuat data admin', 'error'); return; }
+        if (!res || !res.success) {
+          showToast(res?.message || 'Gagal memuat data admin.', 'error');
+          return;
+        }
         adminDataCache = res;
-        document.getElementById('stat-total-kamar').textContent = res.stats.totalKamar;
-        document.getElementById('stat-sub-kamar').textContent = `${res.stats.kamarTerisi} Terisi • ${res.stats.kamarKosong} Kosong`;
-        document.getElementById('stat-total-penghuni').textContent = res.stats.totalPenghuni;
-        document.getElementById('stat-total-pendapatan').textContent = formatRupiah(res.stats.totalPendapatan);
-        document.getElementById('stat-belum-lunas').textContent = res.stats.tagihanBelumLunas;
+        const st = res.stats || {};
+        document.getElementById('stat-total-kamar').textContent = st.totalKamar || 0;
+        document.getElementById('stat-sub-kamar').textContent = `${st.kamarTerisi || 0} Terisi • ${st.kamarKosong || 0} Kosong`;
+        document.getElementById('stat-total-penghuni').textContent = st.totalPenghuni || 0;
+        document.getElementById('stat-total-pendapatan').textContent = formatRupiah(st.totalPendapatan || 0);
+        document.getElementById('stat-belum-lunas').textContent = st.tagihanBelumLunas || 0;
 
         renderAdminKos();
         renderAdminKamar();
@@ -961,19 +770,20 @@
         renderAdminTagihan();
         renderAdminPengaduan();
       } catch (err) {
-        showToast('Error: ' + err.message, 'error');
+        showToast('Gagal memuat data admin: ' + err.message, 'error');
       }
     }
 
     function renderAdminKos() {
-      const box = document.getElementById('grid-admin-kos');
-      const list = adminDataCache?.kos || [];
-      box.innerHTML = list.length ? list.map(k => `
-        <div onclick="openKamarByKos('${escapeHtml(k['ID Kos'])}', '${escapeHtml(k['Nama Kos'])}')" role="button" tabindex="0"
-          class="p-4 rounded-2xl bg-[#fbf7ee] border border-amber-200/80 space-y-1 cursor-pointer hover:border-amber-400 hover:shadow-md transition group">
-          <div class="flex justify-between items-center">
+      const grid = document.getElementById('grid-admin-kos');
+      if (!grid || !adminDataCache) return;
+      const list = adminDataCache.kos || [];
+      grid.innerHTML = list.length ? list.map(k => `
+        <div onclick="openKamarByKos('${escapeHtml(k['ID Kos'])}', '${escapeHtml(k['Nama Kos'])}')"
+          class="group cursor-pointer p-4 rounded-2xl bg-[#fbf7ee] border border-amber-200/80 hover:border-amber-400 hover:shadow-md transition space-y-1.5">
+          <div class="flex justify-between items-start gap-2">
             <h4 class="font-bold text-[#0f2d5e] group-hover:text-amber-700 transition">${escapeHtml(k['Nama Kos'])}</h4>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200/60 text-amber-900">${escapeHtml(k['Tipe'])}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">${escapeHtml(k['Tipe'])}</span>
           </div>
           <p class="text-xs text-slate-600"><i class="fa-solid fa-location-dot mr-1 text-amber-600"></i>${escapeHtml(k['Alamat'])}</p>
           <p class="text-xs text-slate-600"><i class="fa-solid fa-door-closed mr-1 text-amber-600"></i>${escapeHtml(k['Jumlah Kamar'])} Kamar • <i class="fa-solid fa-phone mr-1 text-amber-600"></i>${escapeHtml(k['Kontak'])}</p>
@@ -993,6 +803,7 @@
       selectedKosIdFilter = '';
       selectedKosNamaFilter = '';
       renderAdminKamar();
+      switchAdminTab('kos');
     }
 
     function renderAdminKamar() {
@@ -1014,9 +825,14 @@
 
       tbody.innerHTML = list.length ? list.map(k => {
         const terisi = String(k['Status'] || '') === 'Terisi';
+        const kosObj = (adminDataCache.kos || []).find(ks =>
+          String(ks['ID Kos'] || '').trim() === String(k['ID Kos'] || '').trim()
+        );
+        const namaKos = kosObj ? kosObj['Nama Kos'] : '-';
         return `
           <tr class="hover:bg-amber-50/40">
             <td class="p-3 font-bold text-[#0f2d5e]">${escapeHtml(k['No Kamar'])}</td>
+            <td class="p-3 font-semibold text-amber-700">${escapeHtml(namaKos)}</td>
             <td class="p-3">${escapeHtml(k['Tipe'])}</td>
             <td class="p-3 font-semibold">${formatRupiah(k['Harga Per Bulan'])}</td>
             <td class="p-3"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${terisi ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${escapeHtml(k['Status'])}</span></td>
@@ -1027,26 +843,51 @@
             </td>
           </tr>
         `;
-      }).join('') : '<tr><td colspan="7" class="p-6 text-center text-slate-400 text-sm">Belum ada data kamar.</td></tr>';
+      }).join('') : '<tr><td colspan="8" class="p-6 text-center text-slate-400 text-sm">Belum ada data kamar.</td></tr>';
     }
 
     function renderAdminPenghuni() {
       const tbody = document.getElementById('table-admin-penghuni');
       if (!tbody || !adminDataCache) return;
-      const list = adminDataCache.penghuni || [];
-      tbody.innerHTML = list.length ? list.map(p => {
+
+      const filterSel = document.getElementById('filter-penghuni-kos');
+      let selectedKosId = filterSel ? filterSel.value : '';
+      if (filterSel) {
+        const listKos = adminDataCache.kos || [];
+        filterSel.innerHTML = '<option value="">Semua Kos</option>' +
+          listKos.map(k => `<option value="${escapeHtml(k['ID Kos'])}">${escapeHtml(k['Nama Kos'])}</option>`).join('');
+        if (selectedKosId && listKos.some(k => String(k['ID Kos']) === String(selectedKosId))) {
+          filterSel.value = selectedKosId;
+        } else {
+          selectedKosId = '';
+          filterSel.value = '';
+        }
+      }
+
+      let list = (adminDataCache.penghuni || []).map(p => {
         const kamarObj = (adminDataCache.kamar || []).find(k =>
           String(k['No Kamar'] || '').trim().toLowerCase() === String(p['No Kamar'] || '').trim().toLowerCase()
         );
+        const idKos = kamarObj ? String(kamarObj['ID Kos'] || '').trim() : '';
         const kosObj = kamarObj ? (adminDataCache.kos || []).find(ks =>
-          String(ks['ID Kos'] || '').trim() === String(kamarObj['ID Kos'] || '').trim()
+          String(ks['ID Kos'] || '').trim() === idKos
         ) : null;
-        const namaKos = kosObj ? kosObj['Nama Kos'] : '-';
-        return `
+        return {
+          ...p,
+          _idKos: idKos,
+          _namaKos: kosObj ? kosObj['Nama Kos'] : '-'
+        };
+      });
+
+      if (selectedKosId) {
+        list = list.filter(p => p._idKos === String(selectedKosId).trim());
+      }
+
+      tbody.innerHTML = list.length ? list.map(p => `
         <tr class="hover:bg-amber-50/40">
           <td class="p-3 font-bold text-[#0f2d5e]">${escapeHtml(p['Nama Lengkap'])}</td>
           <td class="p-3 text-xs font-mono">${escapeHtml(p['Username'])}</td>
-          <td class="p-3 font-semibold text-amber-700">${escapeHtml(namaKos)}</td>
+          <td class="p-3 font-semibold text-amber-700">${escapeHtml(p._namaKos)}</td>
           <td class="p-3">${escapeHtml(p['No Kamar'])}</td>
           <td class="p-3">${escapeHtml(p['No HP'] || '-')}</td>
           <td class="p-3">${escapeHtml(p['Tanggal Masuk'] || '-')}</td>
@@ -1055,8 +896,7 @@
             <button onclick="hapusPenghuniAction('${escapeHtml(p['ID'])}')" class="text-rose-600 hover:text-rose-800 text-xs px-2 py-1" title="Hapus Penghuni"><i class="fa-solid fa-trash"></i></button>
           </td>
         </tr>
-      `;
-      }).join('') : '<tr><td colspan="7" class="p-6 text-center text-slate-400 text-sm">Belum ada data penghuni.</td></tr>';
+      `).join('') : '<tr><td colspan="7" class="p-6 text-center text-slate-400 text-sm">Belum ada data penghuni yang sesuai filter.</td></tr>';
     }
 
     function openModalEditPenghuni(idPenghuni) {
@@ -1147,6 +987,82 @@
       const val = Number(document.getElementById('tkam-harga')?.value || 0);
       const prev = document.getElementById('tkam-harga-preview');
       if (prev) prev.textContent = val > 0 ? `(${formatRupiah(val)} / bln)` : '';
+    }
+
+    function openModalTambahKamar() {
+      const kosSel = document.getElementById('tkam-kos');
+      const listKos = adminDataCache?.kos || [];
+      if (kosSel) {
+        kosSel.innerHTML = '<option value="">-- Pilih Cabang Kos --</option>' +
+          listKos.map(k => `<option value="${escapeHtml(k['ID Kos'])}">${escapeHtml(k['Nama Kos'])}</option>`).join('');
+        if (selectedKosIdFilter) kosSel.value = selectedKosIdFilter;
+      }
+      populateNoKamarDropdownByKos();
+      const tipeSel = document.getElementById('tkam-tipe');
+      if (tipeSel) tipeSel.value = '';
+      const hargaInput = document.getElementById('tkam-harga');
+      if (hargaInput) hargaInput.value = '';
+      const fasInput = document.getElementById('tkam-fasilitas');
+      if (fasInput) fasInput.value = '';
+      updatePreviewHargaKamar();
+      setTambahKamarFeedback('', '');
+      openModal('modal-tambah-kamar');
+    }
+
+    function populateNoKamarDropdownByKos() {
+      const idKos = document.getElementById('tkam-kos')?.value || '';
+      const noSel = document.getElementById('tkam-no');
+      if (!noSel) return;
+      if (!idKos) {
+        noSel.innerHTML = '<option value="">-- Pilih Cabang Kos Terlebih Dahulu --</option>';
+        return;
+      }
+      const kosObj = (adminDataCache?.kos || []).find(k => String(k['ID Kos'] || '').trim() === idKos);
+      const jumlah = Number(kosObj?.['Jumlah Kamar'] || 10);
+      const existingNos = new Set((adminDataCache?.kamar || [])
+        .filter(k => String(k['ID Kos'] || '').trim() === idKos)
+        .map(k => String(k['No Kamar'] || '').trim().toLowerCase()));
+      const options = [];
+      for (let i = 1; i <= jumlah; i++) {
+        const no = `${idKos}-${String(i).padStart(2, '0')}`;
+        if (!existingNos.has(no.toLowerCase())) {
+          options.push(`<option value="${escapeHtml(no)}">${escapeHtml(no)}</option>`);
+        }
+      }
+      noSel.innerHTML = options.length
+        ? '<option value="">-- Pilih Nomor Kamar --</option>' + options.join('')
+        : '<option value="">Semua nomor kamar sudah terdaftar</option>';
+    }
+
+    function autoFillFasilitasTambahKamar() {
+      const tipe = document.getElementById('tkam-tipe')?.value || '';
+      const fasInput = document.getElementById('tkam-fasilitas');
+      if (!fasInput) return;
+      if (tipe === 'VIP') {
+        fasInput.value = 'AC, WiFi, KM Dalam, Kasur Queen, Lemari, Meja';
+      } else if (tipe === 'Reguler') {
+        fasInput.value = 'Kipas Angin, WiFi, KM Luar, Kasur Single, Lemari';
+      } else {
+        fasInput.value = '';
+      }
+    }
+
+    function setTambahKamarFeedback(msg, type) {
+      const box = document.getElementById('tkam-feedback');
+      if (!box) return;
+      if (!msg) {
+        box.classList.add('hidden');
+        box.textContent = '';
+        return;
+      }
+      const styles = {
+        success: 'bg-emerald-50 border border-emerald-200 text-emerald-700',
+        error: 'bg-rose-50 border border-rose-200 text-rose-700',
+        info: 'bg-blue-50 border border-blue-200 text-blue-700'
+      };
+      box.className = `p-3 rounded-xl text-xs font-semibold flex items-start gap-2 ${styles[type] || styles.info}`;
+      box.textContent = msg;
+      box.classList.remove('hidden');
     }
 
     function openModalTambahPenghuni() {
@@ -1258,6 +1174,42 @@
       } catch (err) { showToast('Error: ' + err.message, 'error'); }
     }
 
+    async function hapusPengaduanAction(id) {
+      try {
+        const res = await callServer('hapusPengaduan', id);
+        showToast(res.message, res.success ? 'success' : 'error');
+        if (res.success) loadAdminData();
+      } catch (err) { showToast('Error: ' + err.message, 'error'); }
+    }
+
+    function parseTanggalWaktu(str) {
+      const s = String(str || '').trim();
+      if (!s) return null;
+      // Format dd/MM/yyyy HH:mm:ss atau dd/MM/yyyy HH:mm
+      const mId = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (mId) {
+        return new Date(Number(mId[3]), Number(mId[2]) - 1, Number(mId[1]), Number(mId[4]), Number(mId[5]), Number(mId[6] || 0));
+      }
+      // Fallback format yyyy-MM-dd HH:mm:ss
+      const mIso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (mIso) {
+        return new Date(Number(mIso[1]), Number(mIso[2]) - 1, Number(mIso[3]), Number(mIso[4]), Number(mIso[5]), Number(mIso[6] || 0));
+      }
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function formatDurasiPengerjaan(mulaiStr, selesaiStr) {
+      const start = parseTanggalWaktu(mulaiStr);
+      const end = parseTanggalWaktu(selesaiStr);
+      if (!start || !end) return '';
+      const diffSec = Math.max(0, Math.floor((end.getTime() - start.getTime()) / 1000));
+      const jam = Math.floor(diffSec / 3600);
+      const menit = Math.floor((diffSec % 3600) / 60);
+      const detik = diffSec % 60;
+      return `${jam} jam ${menit} menit ${detik} detik`;
+    }
+
     function renderAdminPengaduan() {
       const tbody = document.getElementById('table-admin-pengaduan');
       if (!tbody || !adminDataCache) return;
@@ -1271,11 +1223,20 @@
         const badge = st === 'Selesai'
           ? 'bg-emerald-100 text-emerald-700'
           : (st === 'Dikerjakan' || st === 'Diproses' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-800');
+        const tglDikerjakan = pg['Tanggal Dikerjakan'] || '';
+        const tglSelesai = pg['Tanggal Selesai'] || '';
+        const durasi = (st === 'Selesai')
+          ? (String(pg['Durasi Pengerjaan'] || '').trim() || (tglDikerjakan && tglSelesai ? formatDurasiPengerjaan(tglDikerjakan, tglSelesai) : ''))
+          : '';
         return `
           <tr class="hover:bg-amber-50/40">
             <td class="p-3 text-xs whitespace-nowrap">${escapeHtml(pg['Tanggal'] || '-')}</td>
             <td class="p-3 font-bold text-[#0f2d5e]">${escapeHtml(pg['Nama'] || pg['Username'] || '-')}<div class="text-xs font-normal text-slate-500">Kamar ${escapeHtml(pg['No Kamar'] || '-')}</div></td>
-            <td class="p-3 text-sm text-slate-700">${escapeHtml(pg['Keluhan / Laporan'] || '-')}</td>
+            <td class="p-3 text-sm text-slate-700">
+              ${escapeHtml(pg['Keluhan / Laporan'] || '-')}
+              ${tglDikerjakan ? `<div class="text-[11px] text-blue-700 mt-1"><i class="fa-regular fa-clock mr-1"></i>Mulai: ${escapeHtml(tglDikerjakan)}</div>` : ''}
+              ${durasi ? `<div class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-700"><i class="fa-solid fa-stopwatch"></i>Durasi: ${escapeHtml(durasi)}</div>` : ''}
+            </td>
             <td class="p-3"><span class="whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-bold ${badge}">${escapeHtml(st)}</span></td>
             <td class="p-3 text-right whitespace-nowrap">
               <select onchange="updatePengaduanAction('${escapeHtml(pg['ID'])}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-[#fbf7ee] border border-amber-200 text-xs font-semibold text-[#0f2d5e]">
@@ -1283,6 +1244,7 @@
                 <option value="Dikerjakan" ${st === 'Dikerjakan' || st === 'Diproses' ? 'selected' : ''}>Dikerjakan</option>
                 <option value="Selesai" ${st === 'Selesai' ? 'selected' : ''}>Selesai</option>
               </select>
+              <button onclick="hapusPengaduanAction('${escapeHtml(pg['ID'])}')" class="ml-1 text-rose-600 hover:text-rose-800 text-xs px-2 py-1" title="Hapus Laporan"><i class="fa-solid fa-trash"></i></button>
             </td>
           </tr>
         `;
@@ -1435,13 +1397,15 @@
     function getFilteredAdminTagihan() {
       const search = (document.getElementById('filter-tagihan-search')?.value || '').trim().toLowerCase();
       const filterBulan = (document.getElementById('filter-tagihan-bulan')?.value || '').trim().toLowerCase();
+      const filterStatus = (document.getElementById('filter-tagihan-status')?.value || '').trim().toLowerCase();
       return (adminDataCache?.tagihan || []).filter(t => {
         const matchSearch = !search ||
           String(t['Nama Penghuni'] || '').toLowerCase().includes(search) ||
           String(t['No Kamar'] || '').toLowerCase().includes(search) ||
           String(t['Bulan/Tahun'] || '').toLowerCase().includes(search);
         const matchBulan = !filterBulan || String(t['Bulan/Tahun'] || '').trim().toLowerCase() === filterBulan;
-        return matchSearch && matchBulan;
+        const matchStatus = !filterStatus || String(t['Status'] || '').trim().toLowerCase() === filterStatus;
+        return matchSearch && matchBulan && matchStatus;
       });
     }
 
