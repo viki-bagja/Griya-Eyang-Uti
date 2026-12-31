@@ -11,7 +11,7 @@
     body { font-family: 'Inter', sans-serif; background-color: #f8f4ea; }
     .fade-in { animation: fadeIn 0.25s ease-in-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .nav-tab.active { background-color: #0f2d5e; color: #fff; box-shadow: 0 4px 12px rgba(15,45,94,0.2); }
+    .nav-tab.active, .nav-tab.active:hover { background-color: #0f2d5e !important; color: #ffffff !important; box-shadow: 0 4px 12px rgba(15,45,94,0.25); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -306,10 +306,10 @@
               <p id="p-banner-user" class="text-xs text-blue-200">@-</p>
             </div>
           </div>
-          <div class="bg-white/10 backdrop-blur rounded-2xl px-4 py-3 text-xs grid grid-cols-3 gap-4 border border-white/15">
-            <div><span class="text-amber-300 font-bold block">NIK</span><span id="p-banner-nik">-</span></div>
-            <div><span class="text-amber-300 font-bold block">NO. HP / WA</span><span id="p-banner-hp">-</span></div>
-            <div><span class="text-amber-300 font-bold block">EMAIL</span><span id="p-banner-email">-</span></div>
+          <div class="w-full sm:w-auto bg-white/10 backdrop-blur rounded-2xl px-4 py-3 text-xs grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5 border border-white/15">
+            <div><span class="text-amber-300 font-bold block">NIK</span><span id="p-banner-nik" class="break-all">-</span></div>
+            <div><span class="text-amber-300 font-bold block">NO. HP / WA</span><span id="p-banner-hp" class="break-all">-</span></div>
+            <div><span class="text-amber-300 font-bold block">EMAIL</span><span id="p-banner-email" class="break-all">-</span></div>
           </div>
         </div>
 
@@ -386,19 +386,13 @@
       <section id="p-tab-profil" class="hidden space-y-4">
         <form onsubmit="handleSimpanProfil(event)" class="bg-white rounded-2xl p-5 sm:p-6 border border-amber-200/70 shadow-sm space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-4 border-b border-amber-200 pb-4">
-            <div>
-              <h3 class="font-bold text-lg text-[#0f2d5e]"><i class="fa-solid fa-id-card text-amber-600 mr-2"></i>Profil Lengkap Penghuni</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Maksimal ukuran setiap foto adalah 7 MB</p>
-            </div>
-            <!-- FOTO PROFIL DI KANAN ATAS -->
-            <div class="flex items-center gap-3 bg-[#fbf7ee] p-2.5 pr-3.5 rounded-2xl border border-amber-200">
-              <img id="preview-pf-profil" src="https://placehold.co/150x150/e2e8f0/64748b?text=Profil" class="w-16 h-16 rounded-xl object-cover border border-amber-300 bg-white">
-              <div class="text-left">
-                <p class="text-xs font-bold text-[#0f2d5e] mb-1">Foto Profil</p>
-                <label class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0f2d5e] hover:bg-[#193d7a] text-white text-[11px] font-semibold transition">
-                  <i class="fa-solid fa-camera"></i> Pilih Foto
-                  <input type="file" accept="image/*" onchange="previewProfilImage(this, 'preview-pf-profil', 'fotoProfil')" class="hidden">
-                </label>
+            <h3 class="font-bold text-lg text-[#0f2d5e]"><i class="fa-solid fa-id-card text-amber-600 mr-2"></i>Profil Lengkap Penghuni</h3>
+            <!-- Foto Profil dipindahkan ke kanan atas menggantikan tulisan "Tersimpan di Google Drive" -->
+            <div class="flex items-center gap-3 bg-[#fbf7ee] p-2.5 rounded-xl border border-amber-200">
+              <img id="preview-pf-profil" src="https://placehold.co/150x150/e2e8f0/64748b?text=Profil" class="w-14 h-14 rounded-xl object-cover border border-amber-300 shadow-sm">
+              <div class="space-y-1">
+                <p class="text-xs font-bold text-[#0f2d5e]">Foto Profil</p>
+                <input type="file" accept="image/*" onchange="previewProfilImage(this, 'preview-pf-profil', 'fotoProfil')" class="text-[11px] w-44">
               </div>
             </div>
           </div>
@@ -413,13 +407,12 @@
             <div><label class="text-xs font-semibold text-[#0f2d5e]">No HP / WhatsApp</label><input id="pf-hp" type="text" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
             <div><label class="text-xs font-semibold text-[#0f2d5e]">Email</label><input id="pf-email" type="email" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
             <div class="md:col-span-2"><label class="text-xs font-semibold text-[#0f2d5e]">Alamat Sesuai KTP</label><textarea id="pf-alamat" rows="2" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></textarea></div>
-            <!-- FOTO KTP DI BAWAH ALAMAT SESUAI KTP -->
+            <!-- Foto KTP dipindahkan ke bawah Alamat Sesuai KTP -->
             <div class="md:col-span-2">
-              <div class="p-3.5 bg-[#fbf7ee] rounded-xl border border-amber-200 flex flex-col sm:flex-row sm:items-center gap-4">
-                <img id="preview-pf-ktp" src="https://placehold.co/240x140/e2e8f0/64748b?text=Foto+KTP" class="w-full sm:w-48 h-28 rounded-xl object-cover border border-amber-300 bg-white">
-                <div class="space-y-1.5">
-                  <p class="text-xs font-bold text-[#0f2d5e]">Foto KTP</p>
-                  <p class="text-[11px] text-slate-500">Pastikan foto KTP jelas dan terbaca (Maks 7 MB).</p>
+              <div class="p-3 bg-[#fbf7ee] rounded-xl border border-amber-200 flex flex-wrap sm:flex-nowrap items-center gap-4">
+                <img id="preview-pf-ktp" src="https://placehold.co/150x100/e2e8f0/64748b?text=KTP" class="w-40 h-24 rounded-xl object-cover border border-amber-300 bg-white">
+                <div class="space-y-1.5 flex-1">
+                  <p class="text-xs font-bold text-[#0f2d5e]">Foto KTP <span class="font-normal text-slate-500">(Maks 5 MB)</span></p>
                   <input type="file" accept="image/*" onchange="previewProfilImage(this, 'preview-pf-ktp', 'fotoKtp')" class="text-xs w-full">
                 </div>
               </div>
@@ -436,7 +429,7 @@
             </div>
           </div>
 
-          <!-- INFORMASI KENDARAAN (HANYA BOLEH PILIH 1) -->
+          <!-- INFORMASI KENDARAAN (HANYA BISA PILIH 1) -->
           <div>
             <h4 class="font-bold text-sm text-[#0f2d5e] mb-2 border-b border-amber-100 pb-1">Informasi Kendaraan</h4>
             <div class="flex flex-wrap gap-4 mb-3">
@@ -444,16 +437,15 @@
               <label class="inline-flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" name="pf-kendaraan" value="Mobil" onchange="handleKendaraanCheckbox(this)" class="rounded"> Mobil</label>
               <label class="inline-flex items-center gap-2 text-sm cursor-pointer"><input type="checkbox" name="pf-kendaraan" value="Tidak Ada" onchange="handleKendaraanCheckbox(this)" class="rounded"> Tidak Ada</label>
             </div>
-            <div id="pf-kendaraan-detail" class="space-y-4">
+            <div id="pf-kendaraan-detail-wrap" class="space-y-4">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div><label class="text-xs font-semibold text-[#0f2d5e]">Merek & Warna</label><input id="pf-kend-merek" type="text" placeholder="Honda Beat Hitam" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
                 <div><label class="text-xs font-semibold text-[#0f2d5e]">Nomor Polisi</label><input id="pf-kend-nopol" type="text" placeholder="B 1234 XYZ" class="w-full mt-1 px-3 py-2 bg-[#fbf7ee] border border-amber-200 rounded-xl text-sm"></div>
               </div>
-              <div class="p-3.5 bg-[#fbf7ee] rounded-xl border border-amber-200 flex flex-col sm:flex-row sm:items-center gap-4">
-                <img id="preview-pf-kendaraan" src="https://placehold.co/240x140/e2e8f0/64748b?text=Foto+Kendaraan" class="w-full sm:w-48 h-28 rounded-xl object-cover border border-amber-300 bg-white">
-                <div class="space-y-1.5">
-                  <p class="text-xs font-bold text-[#0f2d5e]">Foto Kendaraan</p>
-                  <p class="text-[11px] text-slate-500">Unggah foto kendaraan Anda (Maks 7 MB).</p>
+              <div class="p-3 bg-[#fbf7ee] rounded-xl border border-amber-200 flex flex-wrap sm:flex-nowrap items-center gap-4">
+                <img id="preview-pf-kendaraan" src="https://placehold.co/150x100/e2e8f0/64748b?text=Kendaraan" class="w-40 h-24 rounded-xl object-cover border border-amber-300 bg-white">
+                <div class="space-y-1.5 flex-1">
+                  <p class="text-xs font-bold text-[#0f2d5e]">Foto Kendaraan <span class="font-normal text-slate-500">(Maks 5 MB)</span></p>
                   <input type="file" accept="image/*" onchange="previewProfilImage(this, 'preview-pf-kendaraan', 'fotoKendaraan')" class="text-xs w-full">
                 </div>
               </div>
@@ -699,7 +691,7 @@
         <button type="button" onclick="downloadInvoiceModal()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs sm:text-sm hover:bg-emerald-700 transition">
           <i class="fa-solid fa-download mr-1"></i> Download
         </button>
-        <button type="button" onclick="printInvoiceModal()" class="flex-1 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-xs sm:text-sm hover:bg-amber-700 transition">
+        <button type="button" onclick="window.print()" class="flex-1 py-2.5 rounded-xl bg-amber-600 text-white font-bold text-xs sm:text-sm hover:bg-amber-700 transition">
           <i class="fa-solid fa-print mr-1"></i> Cetak
         </button>
         <button type="button" onclick="closeModal('modal-detail-tagihan')" class="flex-1 py-2.5 rounded-xl bg-[#0f2d5e] text-white font-bold text-xs sm:text-sm hover:bg-[#193d7a] transition">Tutup</button>
@@ -760,6 +752,41 @@
     let selectedKosIdFilter = '';
     let selectedKosNamaFilter = '';
     let profilImagesDraft = { fotoProfil: '', fotoKtp: '', fotoKendaraan: '' };
+
+    function normalizeDriveImageUrl(url) {
+      const val = String(url || '').trim();
+      if (!val || val.startsWith('data:image')) return val;
+      const match = val.match(/[?&]id=([a-zA-Z0-9_-]+)/) || val.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        return `https://lh3.googleusercontent.com/d/${match[1]}=w1000`;
+      }
+      return val;
+    }
+
+    function setImgWithDriveFallback(imgEl, url, fallbackPlaceholder) {
+      if (!imgEl) return;
+      const raw = String(url || '').trim();
+      if (!raw) {
+        imgEl.src = fallbackPlaceholder;
+        return;
+      }
+      const match = raw.match(/[?&]id=([a-zA-Z0-9_-]+)/) || raw.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      const id = match ? match[1] : '';
+      const primary = id ? `https://lh3.googleusercontent.com/d/${id}=w1000` : raw;
+      const secondary = id ? `https://drive.google.com/thumbnail?id=${id}&sz=w1000` : fallbackPlaceholder;
+      imgEl.referrerPolicy = 'no-referrer';
+      imgEl.onerror = function() {
+        if (this.dataset.triedFallback !== '1' && secondary && secondary !== this.src) {
+          this.dataset.triedFallback = '1';
+          this.src = secondary;
+        } else {
+          this.onerror = null;
+          this.src = fallbackPlaceholder;
+        }
+      };
+      imgEl.dataset.triedFallback = '0';
+      imgEl.src = primary;
+    }
 
     function escapeHtml(str) {
       return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -1478,53 +1505,56 @@
       document.getElementById('pf-nik').value = d['NIK'] || '';
       document.getElementById('pf-tempat-lahir').value = d['Tempat Lahir'] || '';
       document.getElementById('pf-tgl-lahir').value = d['Tanggal Lahir'] || '';
-      document.getElementById('pf-pekerjaan').value = d['Pekerjaan/Instansi'] || '';
-      document.getElementById('pf-hp').value = d['No HP'] || currentUser?.noHp || '';
-      document.getElementById('pf-email').value = d['Email'] || '';
-      document.getElementById('pf-alamat').value = d['Alamat KTP'] || '';
-      document.getElementById('pf-darurat-nama').value = d['Nama Kontak Darurat'] || '';
-      document.getElementById('pf-darurat-hubungan').value = d['Hubungan Darurat'] || '';
-      document.getElementById('pf-darurat-hp').value = d['No HP Darurat'] || '';
-      document.getElementById('pf-kend-merek').value = d['Merek & Warna'] || '';
-      document.getElementById('pf-kend-nopol').value = d['No Polisi'] || '';
+      profilImagesDraft.fotoProfil = normalizeDriveImageUrl(d['Foto Profil'] || '');
+      profilImagesDraft.fotoKtp = normalizeDriveImageUrl(d['Foto KTP'] || '');
+      profilImagesDraft.fotoKendaraan = normalizeDriveImageUrl(d['Foto Kendaraan'] || '');
 
-      const kendList = String(d['Jenis Kendaraan'] || '').split(',').map(s => s.trim());
-      document.querySelectorAll('input[name="pf-kendaraan"]').forEach(cb => cb.checked = kendList.includes(cb.value));
-      toggleKendaraanDetailVisibility();
-
-      profilImagesDraft.fotoProfil = d['Foto Profil'] || '';
-      profilImagesDraft.fotoKtp = d['Foto KTP'] || '';
-      profilImagesDraft.fotoKendaraan = d['Foto Kendaraan'] || '';
-
-      if (profilImagesDraft.fotoProfil) {
-        document.getElementById('preview-pf-profil').src = profilImagesDraft.fotoProfil;
-        document.getElementById('p-banner-avatar').src = profilImagesDraft.fotoProfil;
-      }
-      if (profilImagesDraft.fotoKtp) document.getElementById('preview-pf-ktp').src = profilImagesDraft.fotoKtp;
-      if (profilImagesDraft.fotoKendaraan) document.getElementById('preview-pf-kendaraan').src = profilImagesDraft.fotoKendaraan;
+      setImgWithDriveFallback(
+        document.getElementById('preview-pf-profil'),
+        profilImagesDraft.fotoProfil,
+        'https://placehold.co/150x150/e2e8f0/64748b?text=Profil'
+      );
+      setImgWithDriveFallback(
+        document.getElementById('p-banner-avatar'),
+        profilImagesDraft.fotoProfil,
+        'https://placehold.co/80x80/e2e8f0/0f2d5e?text=User'
+      );
+      setImgWithDriveFallback(
+        document.getElementById('preview-pf-ktp'),
+        profilImagesDraft.fotoKtp,
+        'https://placehold.co/150x100/e2e8f0/64748b?text=KTP'
+      );
+      setImgWithDriveFallback(
+        document.getElementById('preview-pf-kendaraan'),
+        profilImagesDraft.fotoKendaraan,
+        'https://placehold.co/150x100/e2e8f0/64748b?text=Kendaraan'
+      );
     }
 
-    function handleKendaraanCheckbox(clickedCb) {
-      if (clickedCb && clickedCb.checked) {
+    function handleKendaraanCheckbox(changedEl) {
+      if (changedEl && changedEl.checked) {
         document.querySelectorAll('input[name="pf-kendaraan"]').forEach(cb => {
-          if (cb !== clickedCb) cb.checked = false;
+          if (cb !== changedEl) cb.checked = false;
         });
       }
-      toggleKendaraanDetailVisibility();
+      updateKendaraanDetailVisibility();
     }
 
-    function toggleKendaraanDetailVisibility() {
+    function updateKendaraanDetailVisibility() {
       const checked = document.querySelector('input[name="pf-kendaraan"]:checked');
-      const detailBox = document.getElementById('pf-kendaraan-detail');
-      if (!detailBox) return;
-      const isTidakAda = checked && checked.value === 'Tidak Ada';
-      detailBox.classList.toggle('hidden', isTidakAda);
+      const wrap = document.getElementById('pf-kendaraan-detail-wrap');
+      if (!wrap) return;
+      if (checked && checked.value === 'Tidak Ada') {
+        wrap.classList.add('hidden');
+      } else {
+        wrap.classList.remove('hidden');
+      }
     }
 
     function previewProfilImage(input, previewId, fieldKey) {
       const file = input.files?.[0];
       if (!file) return;
-      if (file.size > 7 * 1024 * 1024) { showToast('Ukuran foto maksimal 7 MB!', 'error'); input.value = ''; return; }
+      if (file.size > 5 * 1024 * 1024) { showToast('Ukuran foto maksimal 5 MB!', 'error'); input.value = ''; return; }
       const reader = new FileReader();
       reader.onload = ev => {
         profilImagesDraft[fieldKey] = ev.target.result;
@@ -1560,14 +1590,31 @@
           fotoKendaraan: profilImagesDraft.fotoKendaraan
         };
         const res = await callServer('simpanProfilPenghuni', payload);
-        showToast(res.message, res.success ? 'success' : 'error');
-        if (res.success && res.urls) {
-          if (res.urls.fotoProfil) {
-            profilImagesDraft.fotoProfil = res.urls.fotoProfil;
-            document.getElementById('p-banner-avatar').src = res.urls.fotoProfil;
+        if (res && res.success) {
+          showToast('Data berhasil disimpan!', 'success');
+          if (res.urls) {
+            if (res.urls.fotoProfil) {
+              profilImagesDraft.fotoProfil = normalizeDriveImageUrl(res.urls.fotoProfil);
+              setImgWithDriveFallback(
+                document.getElementById('p-banner-avatar'),
+                profilImagesDraft.fotoProfil,
+                'https://placehold.co/80x80/e2e8f0/0f2d5e?text=User'
+              );
+              setImgWithDriveFallback(
+                document.getElementById('preview-pf-profil'),
+                profilImagesDraft.fotoProfil,
+                'https://placehold.co/150x150/e2e8f0/64748b?text=Profil'
+              );
+            }
+            if (res.urls.fotoKtp) profilImagesDraft.fotoKtp = normalizeDriveImageUrl(res.urls.fotoKtp);
+            if (res.urls.fotoKendaraan) profilImagesDraft.fotoKendaraan = normalizeDriveImageUrl(res.urls.fotoKendaraan);
           }
-          if (res.urls.fotoKtp) profilImagesDraft.fotoKtp = res.urls.fotoKtp;
-          if (res.urls.fotoKendaraan) profilImagesDraft.fotoKendaraan = res.urls.fotoKendaraan;
+          setTimeout(() => {
+            switchPenghuniTab('beranda');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }, 900);
+        } else {
+          showToast(res?.message || 'Gagal menyimpan profil.', 'error');
         }
       } finally {
         btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Profil & Foto';
@@ -1587,94 +1634,40 @@
         r = { sewa: Number(t['Nominal'] || 0), laundry: 0, air: 0, perbaikan: 0, lainnya: 0 };
       }
 
-      const lunas = String(t['Status'] || '') === 'Lunas';
-      window.currentDetailTagihanId = String(t['ID Tagihan'] || 'tagihan');
-
+      const lunas = t['Status'] === 'Lunas';
       const titleEl = document.getElementById('detail-tagihan-title');
       if (titleEl) {
         titleEl.textContent = lunas ? 'Kuitansi Pembayaran' : 'Invoice Tagihan Sewa';
-        titleEl.className = `font-bold text-xs uppercase tracking-wider ${lunas ? 'text-emerald-700' : 'text-amber-700'}`;
+        titleEl.className = lunas
+          ? 'font-bold text-xs uppercase tracking-wider text-emerald-700'
+          : 'font-bold text-xs uppercase tracking-wider text-amber-700';
       }
-
-      const rows = [
-        { label: 'Sewa Kamar', val: Number(r.sewa || 0) },
-        { label: 'Laundry', val: Number(r.laundry || 0) },
-        { label: 'Air', val: Number(r.air || 0) },
-        { label: 'Perbaikan', val: Number(r.perbaikan || 0) },
-        { label: 'Biaya Lainnya', val: Number(r.lainnya || 0) }
-      ].filter(item => item.val > 0);
-
+      window.currentDetailTagihanId = String(t['ID Tagihan'] || 'tagihan');
       const content = document.getElementById('detail-tagihan-content');
-      if (content) {
-        content.innerHTML = `
-          <div class="grid grid-cols-2 gap-2 text-xs bg-[#fbf7ee] p-3 rounded-xl border border-amber-200/70">
-            <div><span class="text-slate-400 block">ID Tagihan</span><span class="font-bold font-mono text-[#0f2d5e]">${escapeHtml(t['ID Tagihan'])}</span></div>
-            <div><span class="text-slate-400 block">Status</span><span class="font-bold ${lunas ? 'text-emerald-700' : 'text-rose-600'}">${escapeHtml(t['Status'] || 'Belum Lunas')}</span></div>
-            <div><span class="text-slate-400 block">Nama Penghuni</span><span class="font-bold text-[#0f2d5e]">${escapeHtml(t['Nama Penghuni'] || '-')}</span></div>
-            <div><span class="text-slate-400 block">Kamar</span><span class="font-bold text-[#0f2d5e]">${escapeHtml(t['No Kamar'] || '-')}</span></div>
-            <div><span class="text-slate-400 block">Periode</span><span class="font-bold text-[#0f2d5e]">${escapeHtml(t['Bulan/Tahun'] || '-')}</span></div>
-            <div><span class="text-slate-400 block">Tgl Bayar</span><span class="font-bold text-[#0f2d5e]">${escapeHtml(t['Tanggal Bayar'] || '-')}</span></div>
-          </div>
-          <div class="divide-y divide-amber-100 border border-amber-200/70 rounded-xl overflow-hidden">
-            ${rows.map(item => `
-              <div class="flex justify-between items-center px-3 py-2 text-xs">
-                <span class="text-slate-600">${escapeHtml(item.label)}</span>
-                <span class="font-semibold text-[#0f2d5e]">${formatRupiah(item.val)}</span>
-              </div>
-            `).join('')}
-            <div class="flex justify-between items-center px-3 py-2.5 bg-amber-50 font-extrabold text-[#0f2d5e]">
-              <span class="text-xs uppercase">Total</span>
-              <span class="text-base text-amber-700">${formatRupiah(t['Nominal'])}</span>
-            </div>
-          </div>
-          <p class="text-[11px] text-center text-amber-800 bg-amber-50/70 border border-amber-200/70 rounded-lg py-2 px-3">
-            Pembayaran paling lambat tanggal 5 di setiap bulannya.
-          </p>
-        `;
-      }
-
+      content.innerHTML = `
+        <div class="bg-[#fbf7ee] rounded-xl p-3 border border-amber-200/80 space-y-1 text-xs">
+          <div class="flex justify-between"><span class="text-slate-500">ID Tagihan</span><span class="font-mono font-bold text-[#0f2d5e]">${escapeHtml(t['ID Tagihan'])}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Penghuni</span><span class="font-bold text-[#0f2d5e]">${escapeHtml(t['Nama Penghuni'])} (${escapeHtml(t['No Kamar'])})</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Periode</span><span class="font-semibold">${escapeHtml(t['Bulan/Tahun'])}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Status</span><span class="font-bold ${lunas ? 'text-emerald-700' : 'text-rose-600'}">${escapeHtml(t['Status'])}</span></div>
+          ${t['Tanggal Bayar'] && t['Tanggal Bayar'] !== '-' ? `<div class="flex justify-between"><span class="text-slate-500">Tanggal Bayar</span><span class="font-semibold">${escapeHtml(t['Tanggal Bayar'])}</span></div>` : ''}
+        </div>
+        <div class="space-y-2 pt-1">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Rincian Biaya</p>
+          <div class="flex justify-between"><span>Sewa Kamar</span><span class="font-semibold">${formatRupiah(r.sewa)}</span></div>
+          <div class="flex justify-between"><span>Laundry</span><span class="font-semibold">${formatRupiah(r.laundry)}</span></div>
+          <div class="flex justify-between"><span>Air</span><span class="font-semibold">${formatRupiah(r.air)}</span></div>
+          <div class="flex justify-between"><span>Perbaikan</span><span class="font-semibold">${formatRupiah(r.perbaikan)}</span></div>
+          <div class="flex justify-between"><span>Biaya Lainnya</span><span class="font-semibold">${formatRupiah(r.lainnya)}</span></div>
+        </div>
+        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 flex justify-between items-center mt-2">
+          <span class="text-xs font-bold text-[#0f2d5e]">Total Tagihan</span>
+          <span class="text-lg font-extrabold text-amber-700">${formatRupiah(t['Nominal'])}</span>
+        </div>
+        <p class="text-[11px] text-center text-slate-500 italic pt-1">Pembayaran paling lambat tanggal 5 di setiap bulannya.</p>
+        ${t['Bukti Bayar'] ? `<div class="pt-1 text-center"><a href="${escapeHtml(t['Bukti Bayar'])}" target="_blank" class="text-xs font-bold text-blue-600 underline"><i class="fa-solid fa-image mr-1"></i>Lihat Bukti Pembayaran</a></div>` : ''}
+      `;
       openModal('modal-detail-tagihan');
-    }
-
-    function printInvoiceModal() {
-      const card = document.getElementById('detail-tagihan-content');
-      const titleText = document.getElementById('detail-tagihan-title')?.textContent || 'Invoice Tagihan Sewa';
-      if (!card) return;
-      const id = window.currentDetailTagihanId || 'tagihan';
-      const printWin = window.open('', '_blank', 'width=520,height=720');
-      if (!printWin) {
-        showToast('Pop-up cetak diblokir browser. Izinkan pop-up lalu coba lagi.', 'error');
-        return;
-      }
-      printWin.document.write(`<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <title>${escapeHtml(titleText)} - ${escapeHtml(id)}</title>
-  <script src="https://cdn.tailwindcss.com"><\/script>
-  <style>
-    @media print { body { background: #fff !important; padding: 0 !important; } .no-shadow { box-shadow: none !important; border: 1px solid #d1d5db !important; } }
-  </style>
-</head>
-<body class="bg-slate-100 p-6 font-sans">
-  <div class="max-w-md mx-auto bg-white rounded-2xl p-6 shadow border border-amber-300 space-y-4 no-shadow">
-    <div class="border-b border-amber-200 pb-3">
-      <img src="https://drive.google.com/thumbnail?id=1bfUoiXJT3zaqbh_nvNTzKsTxMzS0mgca&sz=w400" alt="Logo Griyo Eyang Uti" class="h-11 object-contain mb-1.5">
-      <p class="font-bold text-xs uppercase tracking-wider text-amber-700">${escapeHtml(titleText)}</p>
-    </div>
-    <div class="space-y-3 text-sm">${card.innerHTML}</div>
-  </div>
-  <script>
-    window.addEventListener('load', function() {
-      setTimeout(function() {
-        window.focus();
-        window.print();
-      }, 450);
-    });
-  <\/script>
-</body>
-</html>`);
-      printWin.document.close();
     }
 
     function downloadInvoiceModal() {
@@ -1714,8 +1707,8 @@
     async function uploadBuktiTagihan(idTagihan, input) {
       const file = input?.files?.[0];
       if (!file) return;
-      if (file.size > 2 * 1024 * 1024) {
-        showToast('Ukuran bukti bayar maksimal 2 MB!', 'error');
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Ukuran bukti bayar maksimal 5 MB!', 'error');
         input.value = '';
         return;
       }
