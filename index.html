@@ -742,7 +742,7 @@
   <!-- JAVASCRIPT -->
   <!-- ===================================================================== -->
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbx48J1ziLHzHOtAJl-zekzDrvd0eg7hvzY6G5nXMjGE8NgdJx-ilmN5aPpotKZ5NRY9/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycby9dfRAS0PXh-m3p2sbAMa1-A5e_Wpp95PhfZys35-a1MGoMvLs__gsPx7nRA8lmU4e/exec';
     const SESSION_KEY = 'geu_session_user_v1';
     const TOKEN_KEY = 'geu_session_token_v1';
 
@@ -768,6 +768,11 @@
       const raw = String(url || '').trim();
       if (!raw) {
         imgEl.src = fallbackPlaceholder;
+        return;
+      }
+      if (raw.startsWith('data:image')) {
+        imgEl.onerror = null;
+        imgEl.src = raw;
         return;
       }
       const match = raw.match(/[?&]id=([a-zA-Z0-9_-]+)/) || raw.match(/\/d\/([a-zA-Z0-9_-]+)/);
@@ -1505,6 +1510,22 @@
       document.getElementById('pf-nik').value = d['NIK'] || '';
       document.getElementById('pf-tempat-lahir').value = d['Tempat Lahir'] || '';
       document.getElementById('pf-tgl-lahir').value = d['Tanggal Lahir'] || '';
+      if (document.getElementById('pf-pekerjaan')) document.getElementById('pf-pekerjaan').value = d['Pekerjaan/Instansi'] || '';
+      if (document.getElementById('pf-hp')) document.getElementById('pf-hp').value = d['No HP'] || currentUser?.noHp || '';
+      if (document.getElementById('pf-email')) document.getElementById('pf-email').value = d['Email'] || '';
+      if (document.getElementById('pf-alamat')) document.getElementById('pf-alamat').value = d['Alamat KTP'] || '';
+      if (document.getElementById('pf-darurat-nama')) document.getElementById('pf-darurat-nama').value = d['Nama Kontak Darurat'] || '';
+      if (document.getElementById('pf-darurat-hubungan')) document.getElementById('pf-darurat-hubungan').value = d['Hubungan Darurat'] || '';
+      if (document.getElementById('pf-darurat-hp')) document.getElementById('pf-darurat-hp').value = d['No HP Darurat'] || '';
+      if (document.getElementById('pf-kend-merek')) document.getElementById('pf-kend-merek').value = d['Merek & Warna'] || '';
+      if (document.getElementById('pf-kend-nopol')) document.getElementById('pf-kend-nopol').value = d['No Polisi'] || '';
+
+      const jenisStr = String(d['Jenis Kendaraan'] || '').toLowerCase();
+      document.querySelectorAll('input[name="pf-kendaraan"]').forEach(cb => {
+        cb.checked = jenisStr ? jenisStr.includes(cb.value.toLowerCase()) : false;
+      });
+      updateKendaraanDetailVisibility();
+
       profilImagesDraft.fotoProfil = normalizeDriveImageUrl(d['Foto Profil'] || '');
       profilImagesDraft.fotoKtp = normalizeDriveImageUrl(d['Foto KTP'] || '');
       profilImagesDraft.fotoKendaraan = normalizeDriveImageUrl(d['Foto Kendaraan'] || '');
@@ -1609,6 +1630,7 @@
             if (res.urls.fotoKtp) profilImagesDraft.fotoKtp = normalizeDriveImageUrl(res.urls.fotoKtp);
             if (res.urls.fotoKendaraan) profilImagesDraft.fotoKendaraan = normalizeDriveImageUrl(res.urls.fotoKendaraan);
           }
+          await loadPenghuniData();
           setTimeout(() => {
             switchPenghuniTab('beranda');
             window.scrollTo({ top: 0, behavior: 'smooth' });
