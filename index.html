@@ -753,6 +753,27 @@
     let selectedKosNamaFilter = '';
     let profilImagesDraft = { fotoProfil: '', fotoKtp: '', fotoKendaraan: '' };
 
+    // Auto-logout jika tidak ada aktivitas selama 1 menit (60.000 ms)
+    const IDLE_TIMEOUT_MS = 60 * 1000;
+    let idleTimer = null;
+
+    function resetIdleTimer() {
+      if (idleTimer) clearTimeout(idleTimer);
+      if (!currentUser) return;
+      idleTimer = setTimeout(() => {
+        if (!currentUser) return;
+        showToast('Sesi berakhir karena 1 menit tidak ada aktivitas. Silakan login ulang.', 'error');
+        confirmLogout();
+      }, IDLE_TIMEOUT_MS);
+    }
+
+    function stopIdleTimer() {
+      if (idleTimer) {
+        clearTimeout(idleTimer);
+        idleTimer = null;
+      }
+    }
+
     function normalizeDriveImageUrl(url) {
       const val = String(url || '').trim();
       if (!val || val.startsWith('data:image')) return val;
@@ -893,10 +914,12 @@
         switchPenghuniTab('beranda');
         loadPenghuniData();
       }
+      resetIdleTimer();
     }
 
     function openModalLogout() { openModal('modal-logout'); }
     function confirmLogout() {
+      stopIdleTimer();
       closeModal('modal-logout');
       localStorage.removeItem(SESSION_KEY);
       localStorage.removeItem(TOKEN_KEY);
@@ -1944,6 +1967,10 @@
 
     // ==================== AUTO RESTORE SESSION ====================
     window.addEventListener('DOMContentLoaded', () => {
+      ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach(evt => {
+        document.addEventListener(evt, resetIdleTimer, { passive: true });
+      });
+
       const saved = localStorage.getItem(SESSION_KEY);
       if (saved) {
         try { showAppForUser(JSON.parse(saved)); } catch (e) { localStorage.removeItem(SESSION_KEY); }
